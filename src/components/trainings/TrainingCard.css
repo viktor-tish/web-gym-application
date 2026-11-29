@@ -39,3 +39,8 @@
     font-size: 0.88rem;
     color: #666;
 }
+
+.training-card-body .app-button {
+    display: block;
+    margin-top: 8px;
+}

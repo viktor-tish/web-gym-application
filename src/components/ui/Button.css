@@ -1,0 +1,23 @@
+.app-button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.app-button-primary {
+    background: #1a1a2e;
+    color: #fff;
+}
+
+.app-button-secondary {
+    background: #e0e0e0;
+    color: #1a1a2e;
+}
+
+.app-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

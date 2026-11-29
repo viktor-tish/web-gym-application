@@ -47,3 +47,9 @@
     font-size: 0.8rem;
     border-top: 1px solid #eee;
 }
+
+.app-header .selected-trainer-status {
+    margin: 14px 0 0;
+    color: #fff;
+    font-size: 0.85rem;
+}

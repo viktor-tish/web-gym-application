@@ -1,0 +1,21 @@
+.training-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.training-filters .form-field {
+    margin-bottom: 0;
+    min-width: 240px;
+}
+
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 8px;
+    font-size: 0.9rem;
+    color: #1a1a2e;
+}

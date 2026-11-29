@@ -1,3 +1,5 @@
+import './TrainingTypeBadge.css'
+
 const TYPE_COLORS = {
     Fitness: '#e74c3c',
     Yoga: '#9b59b6',

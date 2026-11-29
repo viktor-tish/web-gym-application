@@ -1,0 +1,37 @@
+.training-draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 32px;
+}
+
+.draft-summary {
+    min-width: 260px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.draft-summary h4 {
+    margin: 0 0 10px;
+    color: #1a1a2e;
+}
+
+.draft-summary dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    margin: 14px 0;
+    font-size: 0.9rem;
+}
+
+.draft-summary dt {
+    font-weight: 700;
+    color: #1a1a2e;
+}
+
+.draft-summary dd {
+    margin: 0;
+    color: #666;
+}

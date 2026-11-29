@@ -16,3 +16,11 @@
     font-size: 0.88rem;
     color: #666;
 }
+
+.trainer-card-selected {
+    outline: 3px solid #1a1a2e;
+}
+
+.trainer-card-actions {
+    margin-top: 12px;
+}
