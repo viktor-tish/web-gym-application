@@ -1,8 +1,149 @@
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+h3 {
+    margin: 16px 0 12px;
+    font-size: 1rem;
+    color: #1a1a2e;
+}
+
+.section {
+    margin-bottom: 40px;
+}
+
+.section h2 {
+    margin: 0 0 4px;
+    font-size: 1.2rem;
+    color: #1a1a2e;
+}
+
+.section > p {
+    margin: 0 0 24px;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.card-grid {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.status {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.status-upcoming {
+    background: #e8f5e9;
+    color: #27ae60;
+}
+
+.status-past {
+    background: #eee;
+    color: #777;
+}
+
+.empty-message {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 16px;
+}
+
+.training-form {
+    max-width: 420px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 14px;
+}
+
+.form-field label {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #1a1a2e;
+}
+
+.form-field input,
+.form-field select {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+.form-field small {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.form-note {
+    margin: 0 0 14px;
+    color: #666;
+    font-size: 0.85rem;
+}
+
+.app-button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.app-button-primary {
+    background: #1a1a2e;
+    color: #fff;
+}
+
+.app-button-secondary {
+    background: #e0e0e0;
+    color: #1a1a2e;
+}
+
+.app-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #2980b9;
+    outline-offset: 2px;
 }

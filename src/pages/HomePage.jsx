@@ -1,30 +1,21 @@
-import TrainingCard from '../components/TrainingCard.jsx'
-import { trainings } from '../data/trainings.js'
-import './HomePage.css'
+import Section from '../components/ui/Section.jsx'
+import TrainingList from '../components/trainings/TrainingList.jsx'
+import {trainings} from "../data/trainings.js";
 
 export default function HomePage() {
-  return (
-    <>
-      <header>
-        <h1>GymApp</h1>
-        <p>Track your trainings, stay on top of your goals.</p>
-      </header>
+    return (
+        <>
+            <Section id="about" title="About GymApp">
+                <p>
+                    GymApp helps trainees and trainers plan trainings, follow the schedule
+                    and keep their profiles up to date.
+                </p>
+            </Section>
 
-      <main>
-        <h2>Upcoming Trainings</h2>
-        <p>Sessions in registry: {trainings.length}</p>
-        {trainings.length === 0 ? (
-          <p>No trainings added yet.</p>
-        ) : (
-          <ul className="training-grid">
-            {trainings.map((training) => (
-              <li key={training.id}>
-                <TrainingCard training={training} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </main>
-    </>
-  )
+            <Section id="trainings" title="My Trainings">
+                <p>Sessions in registry: {trainings.length}</p>
+                <TrainingList items={trainings}/>
+            </Section>
+        </>
+    )
 }

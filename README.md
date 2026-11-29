@@ -24,3 +24,8 @@ docker compose up --build
 ```
 
 App will be available at [http://localhost:5173](http://localhost:3000).
+
+## Documentation
+
+- [Project Plan](docs/project-plan.md)
+- [Component Architecture](docs/component-architecture.md)

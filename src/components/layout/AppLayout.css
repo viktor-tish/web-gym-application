@@ -1,0 +1,49 @@
+.app-header {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 32px 24px 20px;
+}
+
+.app-header h1 {
+    margin: 0 0 6px;
+    font-size: 1.8rem;
+}
+
+.app-header p {
+    margin: 0 0 16px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.95rem;
+}
+
+.nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.nav-list a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.nav-list a:hover {
+    text-decoration: underline;
+}
+
+.app-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.app-footer {
+    padding: 16px 24px;
+    text-align: center;
+    color: #999;
+    font-size: 0.8rem;
+    border-top: 1px solid #eee;
+}
