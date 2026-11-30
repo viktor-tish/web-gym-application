@@ -1,13 +1,17 @@
-import {Link, useParams} from 'react-router'
+import {Link, useNavigate, useParams} from 'react-router'
 import Section from '../components/ui/Section.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
+import Button from '../components/ui/Button.jsx'
 import TrainingTypeBadge from '../components/trainings/TrainingTypeBadge.jsx'
 import TrainingStatus from '../components/trainings/TrainingStatus.jsx'
-import {trainingDetails} from '../data/trainingDetails.js'
+import useTrainings from '../hooks/useTrainings.js'
+import {confirmDeleteTraining} from '../domain/trainingRules.js'
 
 export default function TrainingDetailsPage() {
     const {trainingId} = useParams()
-    const training = trainingDetails.find((item) => item.id === trainingId)
+    const {getById, remove} = useTrainings()
+    const navigate = useNavigate()
+    const training = getById(trainingId)
 
     if (!training) {
         return (
@@ -19,6 +23,12 @@ export default function TrainingDetailsPage() {
     }
 
     const {trainer, trainee} = training
+
+    function handleDelete() {
+        if (confirmDeleteTraining(training) && remove(training.id).ok) {
+            navigate('/trainings')
+        }
+    }
 
     return (
         <Section id="training-details" title={training.name}>
@@ -63,6 +73,8 @@ export default function TrainingDetailsPage() {
 
             <div className="page-links">
                 <Link to="/trainings">← Back to trainings</Link>
+                <ButtonLink to={`/trainings/${training.id}/edit`} variant="secondary">Edit name</ButtonLink>
+                <Button variant="danger" onClick={handleDelete}>Delete</Button>
                 {trainer.isActive && (
                     <ButtonLink to={`/trainings/new?trainer=${trainer.username}`}>
                         Plan another training with this trainer

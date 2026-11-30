@@ -1,0 +1,12 @@
+.notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #e8f6ee;
+    color: #1e7a46;
+    font-size: 0.9rem;
+}

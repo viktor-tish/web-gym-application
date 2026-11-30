@@ -30,3 +30,8 @@ a.app-button {
 a.app-button:hover {
     text-decoration: none;
 }
+
+.app-button-danger {
+    background: #c0392b;
+    color: #fff;
+}

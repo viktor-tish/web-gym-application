@@ -1,5 +1,7 @@
 import {trainers} from './trainers.js'
 
+export const currentUsername = 'john.smith'
+
 export const trainee = {
     firstName: 'John',
     lastName: 'Smith',

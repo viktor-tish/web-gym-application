@@ -42,10 +42,12 @@
     color: #666;
 }
 
-.training-card-body .app-button {
+.training-card-actions {
     position: relative;
     z-index: 1;
-    display: block;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 8px;
 }
 

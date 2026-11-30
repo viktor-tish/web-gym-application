@@ -4,18 +4,18 @@ export default function TrainingDraftSummary({trainer, draft}) {
     return (
         <aside className="draft-summary" aria-live="polite">
             <h4>Draft summary</h4>
-            <TrainingTypeBadge type={trainer.specialization}/>
+            {trainer && <TrainingTypeBadge type={trainer.specialization}/>}
             <dl>
                 <dt>Trainer</dt>
-                <dd>{trainer.firstName} {trainer.lastName}</dd>
+                <dd>{trainer ? `${trainer.firstName} ${trainer.lastName}` : '—'}</dd>
                 <dt>Name</dt>
-                <dd>{draft.trainingName || '—'}</dd>
+                <dd>{draft.name.trim() || '—'}</dd>
                 <dt>Date</dt>
-                <dd>{draft.trainingDate || '—'}</dd>
+                <dd>{draft.date || '—'}</dd>
                 <dt>Duration</dt>
-                <dd>{draft.trainingDuration ? `${draft.trainingDuration} min` : '—'}</dd>
+                <dd>{draft.duration ? `${draft.duration} min` : '—'}</dd>
             </dl>
-            <p className="form-note">Draft is not saved: it is cleared when you leave this page or reload it.</p>
+            <p className="form-note">The draft is saved only after successful validation.</p>
         </aside>
     )
 }

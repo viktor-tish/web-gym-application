@@ -5,7 +5,7 @@ import TrainingStatus from './TrainingStatus.jsx'
 import Button from '../ui/Button.jsx'
 import './TrainingCard.css'
 
-export default function TrainingCard({training}) {
+export default function TrainingCard({training, onDelete}) {
     const [expanded, setExpanded] = useState(false)
 
     return (
@@ -23,14 +23,19 @@ export default function TrainingCard({training}) {
                         <p>Trainer: @{training.trainerUsername}</p>
                     </div>
                 )}
-                <Button
-                    variant="secondary"
-                    onClick={() => setExpanded((value) => !value)}
-                    aria-expanded={expanded}
-                    aria-controls={`details-${training.id}`}
-                >
-                    {expanded ? 'Hide details' : 'Show details'}
-                </Button>
+                <div className="training-card-actions">
+                    <Button
+                        variant="secondary"
+                        onClick={() => setExpanded((value) => !value)}
+                        aria-expanded={expanded}
+                        aria-controls={`details-${training.id}`}
+                    >
+                        {expanded ? 'Hide details' : 'Show details'}
+                    </Button>
+                    {onDelete && (
+                        <Button variant="danger" onClick={() => onDelete(training)}>Delete</Button>
+                    )}
+                </div>
             </div>
         </article>
     )
