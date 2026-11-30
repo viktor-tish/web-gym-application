@@ -1,47 +1,48 @@
 import {useEffect} from 'react'
+import {Link, useNavigate, useSearchParams} from 'react-router'
 import TrainingDraft from '../components/trainings/TrainingDraft.jsx'
-import TrainerList from '../components/trainers/TrainerList.jsx'
 import Section from '../components/ui/Section.jsx'
 import useSelectedTrainer from '../hooks/useSelectedTrainer.js'
 import {trainers} from '../data/trainers.js'
 
 export default function NewTrainingPage() {
-    const {selectedUsername, selectTrainer, clearSelection} = useSelectedTrainer()
-    const selectedTrainer = trainers.find((trainer) => trainer.username === selectedUsername)
+    const [searchParams] = useSearchParams()
+    const trainerUsername = searchParams.get('trainer')
+    const trainer = trainers.find((item) => item.username === trainerUsername)
+    const {clearSelection} = useSelectedTrainer()
+    const navigate = useNavigate()
 
     useEffect(() => {
-        if (!selectedUsername) {
+        if (!trainerUsername) {
             return
         }
 
         const previousTitle = document.title
-        document.title = `New training with @${selectedUsername} · GymApp`
+        document.title = `New training with @${trainerUsername} · GymApp`
 
         return () => {
             document.title = previousTitle
         }
-    }, [selectedUsername])
+    }, [trainerUsername])
+
+    function handleCancel() {
+        clearSelection()
+        navigate('/trainers')
+    }
 
     return (
         <Section id="new-training" title="New Training">
-            {trainers.length === 0 ?
-                <p className="empty-message">No trainers available to plan a training.</p>
-                : (<>
-                    <h3>Your trainers</h3>
-                    <TrainerList
-                        items={trainers}
-                        selectedUsername={selectedUsername}
-                        onSelect={selectTrainer}
-                    />
-                    <h3>Training details</h3>
-                    {selectedTrainer
-                        ? <TrainingDraft
-                            key={selectedTrainer.username}
-                            trainer={selectedTrainer}
-                            onCancel={clearSelection}
-                        />
-                        : <p className="empty-message">Choose a trainer first to plan a training.</p>}
-                </>)}
+            {!trainerUsername && (
+                <p className="empty-message">
+                    Choose a trainer first to plan a training. <Link to="/trainers">Choose a trainer</Link>
+                </p>
+            )}
+            {trainerUsername && !trainer && (
+                <p className="empty-message">
+                    Trainer @{trainerUsername} was not found. <Link to="/trainers">Choose another trainer</Link>
+                </p>
+            )}
+            {trainer && <TrainingDraft key={trainer.username} trainer={trainer} onCancel={handleCancel}/>}
         </Section>
     )
 }

@@ -1,13 +1,7 @@
 import Section from '../components/ui/Section.jsx'
-import TrainingList from '../components/trainings/TrainingList.jsx'
-import TrainingFilters from '../components/trainings/TrainingFilters.jsx'
-import useTrainingFilters from '../hooks/useTrainingFilters.js'
-import {trainings} from '../data/trainings.js'
+import ButtonLink from '../components/ui/ButtonLink.jsx'
 
 export default function HomePage() {
-    const filters = useTrainingFilters(trainings)
-    const noMatches = trainings.length > 0 && filters.visible.length === 0
-
     return (
         <>
             <Section id="about" title="About GymApp">
@@ -17,18 +11,12 @@ export default function HomePage() {
                 </p>
             </Section>
 
-            <Section id="trainings" title="My Trainings">
-                <p>Sessions in registry: {trainings.length} · shown: {filters.visible.length}</p>
-                <TrainingFilters
-                    query={filters.query}
-                    onQueryChange={filters.setQuery}
-                    onlyUpcoming={filters.onlyUpcoming}
-                    onOnlyUpcomingChange={filters.setOnlyUpcoming}
-                    onReset={filters.reset}
-                />
-                {noMatches
-                    ? <p className="empty-message">No trainings match the filters.</p>
-                    : <TrainingList items={filters.visible}/>}
+            <Section id="start" title="Get started">
+                <div className="page-links">
+                    <ButtonLink to="/trainings">View my trainings</ButtonLink>
+                    <ButtonLink to="/trainers" variant="secondary">Choose a trainer</ButtonLink>
+                    <ButtonLink to="/profile" variant="secondary">Open my profile</ButtonLink>
+                </div>
             </Section>
         </>
     )

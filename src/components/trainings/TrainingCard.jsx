@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {Link} from 'react-router'
 import TrainingTypeBadge from './TrainingTypeBadge.jsx'
 import TrainingStatus from './TrainingStatus.jsx'
 import Button from '../ui/Button.jsx'
@@ -11,7 +12,9 @@ export default function TrainingCard({training}) {
         <article className="training-card">
             <TrainingTypeBadge type={training.type} className="training-card-header"/>
             <div className="training-card-body">
-                <h3>{training.name}</h3>
+                <h3>
+                    <Link className="training-card-link" to={`/trainings/${training.id}`}>{training.name}</Link>
+                </h3>
                 <p>{training.date}</p>
                 <TrainingStatus date={training.date}/>
                 {expanded && (

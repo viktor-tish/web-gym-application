@@ -1,97 +1,96 @@
 # Компонентна архітектура — Web Gym Application
 
-Доповнює [`project-plan.md`](project-plan.md). Дані локальні (`src/data/`), у форматі DTO бекенду. Маршрутизації поки немає: обидві сторінки виводяться одна за одною на одній сторінці браузера, переходи між секціями виконуються якорями.
+Доповнює [`project-plan.md`](project-plan.md). Дані локальні (`src/data/`), у форматі DTO бекенду. Сторінки обирає React Router за адресою; карта адрес і параметрів — у розділі «Маршрути» плану.
 
-## Ієрархія
+## Дерево маршрутів
 
 ```
-App
-└─ SelectedTrainerProvider (selectedUsername)
-   └─ AppLayout (title, subtitle, links, status, children)
-      ├─ header
-      │  ├─ h1, p (title, subtitle)
-      │  ├─ Navigation (links)
-      │  └─ SelectedTrainerStatus            ← споживач контексту
-      ├─ main
-      │  ├─ HomePage                          ← useTrainingFilters
-      │  │  ├─ Section id="about" (опис)
-      │  │  └─ Section id="trainings" (тренування)
-      │  │     ├─ TrainingFilters (query, onlyUpcoming, callbacks)
-      │  │     ├─ повідомлення (якщо немає збігів)
-      │  │     └─ TrainingList (items)
-      │  │        ├─ TrainingCard (training)  ← локальний стан expanded
-      │  │        │  ├─ TrainingTypeBadge (type, className)
-      │  │        │  ├─ TrainingStatus (date)
-      │  │        │  └─ Button (деталі)
-      │  │        └─ повідомлення (якщо список порожній)
-      │  └─ NewTrainingPage                   ← споживач контексту, ефект заголовка
-      │     └─ Section id="new-training" (нове тренування)
-      │        ├─ повідомлення (якщо тренерів немає)
-      │        ├─ TrainerList (items, selectedUsername, onSelect)
-      │        │  └─ TrainerCard (trainer, selected, onSelect)
-      │        │     ├─ TrainingTypeBadge (type)
-      │        │     └─ Button (вибір)
-      │        ├─ повідомлення (якщо тренера не вибрано)
-      │        └─ TrainingDraft key=username (trainer, onCancel)  ← стан draft
-      │           ├─ TrainingForm (trainer, draft, onChange, onClear, onCancel)
-      │           │  ├─ FormField (×3)
-      │           │  └─ Button (очищення, скасування вибору, надсилання — вимкнено)
-      │           └─ TrainingDraftSummary (trainer, draft)
-      └─ footer
+BrowserRouter (main.jsx)
+└─ App
+   └─ SelectedTrainerProvider (selectedUsername)
+      └─ Route: AppLayout (title, subtitle, links, status)
+         ├─ header: Navigation (NavLink), SelectedTrainerStatus   ← споживач контексту
+         ├─ main: Outlet
+         │  ├─ /                      HomePage
+         │  ├─ /trainings             TrainingsLayout (підменю, Outlet)
+         │  │  ├─ index               TrainingsPage                ← useTrainingFilters (query у URL)
+         │  │  │                      └─ TrainingFilters, TrainingList → TrainingCard (уся картка — посилання на деталі)
+         │  │  ├─ new?trainer=        NewTrainingPage              ← trainer з URL, ефект заголовка
+         │  │  │                      └─ TrainingDraft key=username → TrainingForm, TrainingDraftSummary
+         │  │  └─ :trainingId         TrainingDetailsPage          ← useParams; тренування, тренер, спортсмен, ButtonLink
+         │  ├─ /trainers              TrainersPage                 ← споживач контексту, navigate
+         │  │                         ├─ TrainerList → TrainerCard (призначені, з вибором)
+         │  │                         └─ TrainerList → TrainerCard (непризначені, без кнопок)
+         │  ├─ /profile               ProfilePage                  → ProfileDetails
+         │  ├─ /profile/edit          ProfilePage editing          → ProfileEditor → ProfileForm, ProfileDetails
+         │  └─ *                      NotFoundPage
+         └─ footer
 ```
 
-Каталоги: `components/layout` — оболонка, `components/ui` — спільні елементи без предметної логіки, `components/trainings` і `components/trainers` — предметні компоненти, `pages` — поєднання даних і компонентів, `data` — локальні дані, `context` — контекст вибору тренера, `hooks` — власні хуки. Стилі компонента лежать поруч із ним (`Button.css`, `TrainingDraft.css` тощо) і імпортуються в його файлі; в `src/index.css` залишено лише глобальні правила: скидання, секції, сітку карток, службові підписи й видимий фокус.
+Каталоги: `components/layout` — оболонка й підменю, `components/ui` — спільні елементи без предметної логіки, `components/trainings`, `components/trainers`, `components/profile` — предметні компоненти, `pages` — сторінки маршрутів, `data` — локальні дані, `context` — контекст вибору тренера, `hooks` — власні хуки. Стилі компонента лежать поруч із ним; в `src/index.css` — глобальні правила (зокрема базовий стиль посилань) і класи, спільні для кількох сторінок (`details-card`, `details-grid`, `page-links`, `form-actions`, `checkbox-field`).
 
-## Карта стану
+## Джерела стану
 
-| Значення | Початкове | Власник | Споживачі | Скидання |
-|---|---|---|---|---|
-| `expanded` | `false` | `TrainingCard` (кожен екземпляр) | ця картка | перезавантаження |
-| `query`, `onlyUpcoming` | `''`, `false` | `HomePage` через `useTrainingFilters` | `TrainingFilters` | «Reset filters» |
-| `visible` | — | обчислюється в `useTrainingFilters` | `TrainingList`, лічильник «shown» | — |
-| `selectedUsername` | `null` | `SelectedTrainerProvider` | `SelectedTrainerStatus`, `NewTrainingPage` → `TrainerList`, `TrainingDraft` | «Cancel selection» |
-| `selectedTrainer` | — | обчислюється в `NewTrainingPage` за `username` | `TrainingDraft`, `TrainingForm`, `TrainingDraftSummary` | — |
-| `draft` `{ trainingName, trainingDate, trainingDuration }` | порожні рядки | `TrainingDraft` | `TrainingForm`, `TrainingDraftSummary` | «Clear fields»; новий тренер — новий `key` |
+| Значення | Де зберігається | Після перезавантаження |
+|---|---|---|
+| Відкрита сторінка, `trainingId` | шлях URL | відновлюється з адреси |
+| Пошук `q`, «лише майбутні» `upcoming` | query parameters | відновлюються з адреси |
+| Тренер нового тренування | query parameter `trainer` | визначається з адреси |
+| `visible` | обчислюється в `useTrainingFilters` | — |
+| Останній явний вибір тренера `selectedUsername` | `SelectedTrainerProvider` у спільній оболонці | скидається |
+| `expanded` картки | `TrainingCard` | скидається |
+| Чернетка тренування | `TrainingDraft` | скидається; також при виході зі сторінки й зміні тренера (`key`) |
+| Чернетка профілю | `ProfileEditor`, початкове значення — запис профілю | скидається; також при виході зі сторінки |
 
-Усі значення існують лише в пам'яті: після перезавантаження сторінки вони повертаються до початкових.
+Останній вибір у контексті й тренер в адресі мають різні ролі: пряме посилання `/trainings/new?trainer=…` не залежить від того, чи вибирав користувач тренера раніше.
 
 ## Контракти
 
 | Компонент | Props | Домовленість |
 |---|---|---|
-| `AppLayout` | `title`, `subtitle`, `links`, `status`, `children` | Одна оболонка з `header`, одним `main` і `footer`; `status` — довільний вузол у `header` |
-| `Navigation` | `links` | Масив `{ href, label }`; посилання лише на наявні секції |
-| `Section` | `id`, `title`, `children` | `id` унікальний, використовується як якір |
+| `AppLayout` | `title`, `subtitle`, `links`, `status` | Маршрут компонування; дочірня сторінка виводиться в `Outlet` |
+| `Navigation` | `links` | Масив `{ to, label }`; `NavLink`, для `/` — `end` |
+| `TrainingsLayout` | — | Підменю розділу тренувань і `Outlet` |
+| `Section` | `id`, `title`, `children` | `id` унікальний на сторінці |
 | `FormField` | `id`, `label`, `hint`, `children` | Вкладене поле має той самий `id`; підказка — `${id}-hint` |
-| `Button` | `children`, `type`, `variant`, `disabled`, `onClick`, `aria-*` | `type` за замовчуванням `button`; `variant`: `primary` або `secondary`; інші атрибути передаються в `<button>` |
+| `Button` | `children`, `type`, `variant`, `disabled`, `onClick`, `aria-*` | `type` за замовчуванням `button`; не використовується для переходів |
+| `ButtonLink` | `to`, `variant`, `children` | `Link` з виглядом кнопки для переходів-дій; залишається елементом `<a>` |
 | `TrainingList` | `items` | Масив тренувань; порожній допустимий; `key` = `id` |
-| `TrainingCard` | `training` | Запис списку спортсмена (`trainerUsername`); розгортання — власний стан |
-| `TrainingFilters` | `query`, `onQueryChange(value)`, `onlyUpcoming`, `onOnlyUpcomingChange(checked)`, `onReset()` | Керовані поля; значення зберігає сторінка |
+| `TrainingCard` | `training` | Посилання в назві розтягнуте на всю картку (`::after`); кнопка розгортання лежить вище й працює окремо; розгортання — власний стан |
+| `TrainingFilters` | `query`, `onQueryChange(value)`, `onlyUpcoming`, `onOnlyUpcomingChange(checked)`, `onReset()` | Керовані поля; значення бере сторінка з адреси |
 | `TrainingTypeBadge` | `type`, `className` | `{ id, name }`; невідомий тип — нейтральний колір |
 | `TrainingStatus` | `date` | `YYYY-MM-DD`, порівнюється з поточною місцевою датою |
-| `TrainerList` | `items`, `selectedUsername`, `onSelect(username)` | Порожній допустимий; `key` = `username`; лише передає вибір карткам |
-| `TrainerCard` | `trainer`, `selected`, `onSelect(username)` | Повідомляє про вибір угору, сама вибір не зберігає |
+| `TrainerList` | `items`, `selectedUsername`, `onSelect(username)` | Лише передає вибір карткам; без `onSelect` — список лише для перегляду |
+| `TrainerCard` | `trainer`, `selected`, `onSelect(username)` | Повідомляє про вибір угору; кнопка показується лише за наявності `onSelect` |
 | `TrainingDraft` | `trainer`, `onCancel()` | Власник чернетки; на сторінці отримує `key={trainer.username}` |
 | `TrainingForm` | `trainer`, `draft`, `onChange(field, value)`, `onClear()`, `onCancel()` | Повністю керована; надсилання вимкнене до Л 3.1 |
-| `TrainingDraftSummary` | `trainer`, `draft` | Лише відображає поточну чернетку |
+| `TrainingDraftSummary` | `trainer`, `draft` | Лише відображає чернетку |
+| `ProfileDetails` | `profile` | Відображає запис профілю або чернетку |
+| `ProfileEditor` | `profile`, `onCancel()` | Власник чернетки профілю; початкове значення — `profile` |
+| `ProfileForm` | `draft`, `onChange(field, value)`, `onCancel()` | Керована; збереження вимкнене до Л 3.1 |
 
 ## Хуки, контекст і ефект
 
-- `useTrainingFilters(items)` повертає `{ query, setQuery, onlyUpcoming, setOnlyUpcoming, visible, reset }`. Вхідний масив не змінюється, `visible` обчислюється під час кожного відображення.
-- `SelectedTrainerProvider` охоплює `AppLayout`, тому вибір доступний і в `header`, і в `main`. `useSelectedTrainer()` повертає `{ selectedUsername, selectTrainer, clearSelection }`; поза провайдером хук кидає помилку.
-- Ефект у `NewTrainingPage` встановлює `document.title` за вибраним тренером. Залежність — `selectedUsername`; очищення відновлює попередній заголовок. У StrictMode React двічі виконує ефект і очищення, і результат однаковий.
+- `useTrainingFilters(items)` зберігає контракт Л 2.1 (`query`, `setQuery`, `onlyUpcoming`, `setOnlyUpcoming`, `visible`, `reset`), але читає й записує значення через `useSearchParams`; власних `useState` не має. Текстовий пошук оновлює адресу з `replace`, щоб кожна літера не додавала запис до історії; прапорець і скидання додають звичайний запис.
+- `SelectedTrainerProvider` охоплює маршрут оболонки, тому вибір переживає переходи між сторінками. `useSelectedTrainer()` повертає `{ selectedUsername, selectTrainer, clearSelection }`.
+- Ефект у `NewTrainingPage` встановлює `document.title` за тренером з адреси; залежність — `trainerUsername`, очищення відновлює попередній заголовок.
 
-## Правила сценарію
+## Переходи
 
-- Вибраний тренер позначається на картці, у формі, у `header` і в заголовку вкладки.
-- Повторний вибір того самого тренера чернетку не змінює. Вибір іншого тренера або скасування вибору скидає чернетку; про це повідомляє підпис форми.
-- «Clear fields» очищає лише поля, вибір тренера залишається.
-- Фільтри не впливають на вибір і чернетку.
-- Тип тренування визначається спеціалізацією тренера і показується в підсумку.
+- Меню й підменю — `NavLink` з ознакою активного пункту; переходи до деталей, профілю, тренерів — `Link`.
+- «Choose» на `/trainers` → вибір у контексті та `navigate('/trainings/new?trainer=<username>')`.
+- «Cancel selection» у формі тренування → очищення вибору та `navigate('/trainers')`.
+- «Cancel» у формі профілю → `navigate('/profile')`; запис профілю не змінюється.
+- Деталі тренування мають фіксоване посилання «Back to trainings» на `/trainings`; кнопка «Назад» браузера повертає до списку з попередніми фільтрами.
+- Повідомлень про успішне збереження немає, бо збереження з'явиться в Л 3.1.
 
 ## Рішення
 
-1. **`TrainingTypeBadge` — спільне подання типу.** Спеціалізація тренера — це той самий тип тренування, тому колір і підпис визначено в одному компоненті.
-2. **Дані імпортують лише сторінки.** Списки, картки й форма отримують записи через props. Контекст зберігає лише `username`, тому не залежить від джерела даних, і в Л 3.2 зміниться лише рівень сторінок.
-3. **Сторінка окремо від форми.** `NewTrainingPage` відповідає за сценарій, `TrainingDraft` — за стан чернетки, `TrainingForm` — лише за поля.
-4. **Контекст лише для вибору тренера.** Він потрібен у двох гілках (`header` і `NewTrainingPage`). Фільтри, розгортання карток і чернетка мають одного споживача, тому залишаються локальними. Після підключення API та входу через JWT (Л 3.2) так само через контекст передаватиметься поточний користувач.
+1. **`TrainingTypeBadge` — спільне подання типу.** Спеціалізація тренера — це той самий тип тренування.
+2. **Дані імпортують лише сторінки.** Списки, картки й форми отримують записи через props, тому в Л 3.2 зміниться лише рівень сторінок.
+3. **Сторінка окремо від форми.** Сторінки відповідають за сценарій і відсутні записи, `TrainingDraft` і `ProfileEditor` — за стан чернетки, форми — лише за поля.
+4. **Контекст лише для останнього вибору тренера.** Тренер нового тренування й відкритий запис визначаються адресою; фільтри, розгортання карток і чернетки залишаються локальними або в URL.
+5. **Профіль — одна сторінка на двох адресах.** `/profile` і `/profile/edit` використовують `ProfilePage`, режим визначається маршрутом, тому редагування має пряму адресу без окремої сторінки.
+6. **Деталі тренування у форматі відповіді API.** `trainingDetails.js` повторює `TrainingDetails` з вкладеними `trainer` і `trainee`, а не склеює список із тренерами, тому в Л 3.2 зміниться лише джерело запису.
+7. **Картка — посилання без вкладених інтерактивних елементів.** Обгортання всієї картки в `Link` зробило б кнопку «Show details» вкладеною в посилання, тому використано розтягнуте посилання назви.
+8. **Редагування тренування відсутнє.** API не має `PUT /trainings/{id}`, тому роль редагування виконує профіль (`PUT /trainees/{username}`).

@@ -1,11 +1,3 @@
 .training-form {
     max-width: 420px;
 }
-
-.form-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: space-evenly;
-    gap: 16px;
-}

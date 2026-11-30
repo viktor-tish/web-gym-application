@@ -21,3 +21,12 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+a.app-button {
+    display: inline-block;
+    text-decoration: none;
+}
+
+a.app-button:hover {
+    text-decoration: none;
+}

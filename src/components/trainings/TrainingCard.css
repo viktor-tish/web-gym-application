@@ -1,4 +1,5 @@
 .training-card {
+    position: relative;
     background: #fff;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -6,7 +7,8 @@
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.training-card:hover {
+.training-card:hover,
+.training-card:focus-within {
     transform: translateY(-3px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.13);
 }
@@ -41,6 +43,23 @@
 }
 
 .training-card-body .app-button {
+    position: relative;
+    z-index: 1;
     display: block;
     margin-top: 8px;
+}
+
+.training-card-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.training-card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.training-card:hover .training-card-link {
+    text-decoration: underline;
 }

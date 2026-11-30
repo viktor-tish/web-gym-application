@@ -15,7 +15,7 @@ export default function TrainingDraftSummary({trainer, draft}) {
                 <dt>Duration</dt>
                 <dd>{draft.trainingDuration ? `${draft.trainingDuration} min` : '—'}</dd>
             </dl>
-            <p className="form-note">Draft is not saved and disappears after reload.</p>
+            <p className="form-note">Draft is not saved: it is cleared when you leave this page or reload it.</p>
         </aside>
     )
 }

@@ -56,3 +56,89 @@ select:focus-visible {
     outline: 3px solid #2980b9;
     outline-offset: 2px;
 }
+
+.page-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    margin-top: 16px;
+    font-size: 0.9rem;
+}
+
+.details-card {
+    max-width: 480px;
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.details-card .status {
+    margin-left: 8px;
+}
+
+.details-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    margin: 14px 0 0;
+    font-size: 0.9rem;
+}
+
+.details-list:first-child {
+    margin-top: 0;
+}
+
+.details-list dt {
+    font-weight: 700;
+    color: #1a1a2e;
+}
+
+.details-list dd {
+    margin: 0;
+    color: #666;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 16px;
+}
+
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 8px;
+    font-size: 0.9rem;
+    color: #1a1a2e;
+}
+
+a {
+    color: #2980b9;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.details-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.details-grid .details-card {
+    flex: 1 1 240px;
+}
+
+.details-card h4 {
+    margin: 0 0 10px;
+    color: #1a1a2e;
+}

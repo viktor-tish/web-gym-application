@@ -1,7 +1,8 @@
+import {Outlet} from 'react-router'
 import Navigation from './Navigation.jsx'
 import './AppLayout.css'
 
-export default function AppLayout({title, subtitle, links, status, children}) {
+export default function AppLayout({title, subtitle, links, status}) {
     return (
         <>
             <header className="app-header">
@@ -10,7 +11,9 @@ export default function AppLayout({title, subtitle, links, status, children}) {
                 <Navigation links={links}/>
                 {status}
             </header>
-            <main className="app-main">{children}</main>
+            <main className="app-main">
+                <Outlet/>
+            </main>
             <footer className="app-footer">© 2026 {title}</footer>
         </>
     )

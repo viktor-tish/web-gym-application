@@ -1,0 +1,15 @@
+.profile-form {
+    max-width: 420px;
+}
+
+.profile-editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 32px;
+}
+
+.profile-editor h4 {
+    margin: 0 0 10px;
+    color: #1a1a2e;
+}
