@@ -5,6 +5,7 @@ import Section from '../components/ui/Section.jsx'
 import LoadState from '../components/ui/LoadState.jsx'
 import useTrainings from '../hooks/useTrainings.js'
 import useProfile from '../hooks/useProfile.js'
+import useMountedRef from '../hooks/useMountedRef.js'
 import {emptyTraining} from '../domain/trainingRules.js'
 
 export default function NewTrainingPage() {
@@ -15,6 +16,7 @@ export default function NewTrainingPage() {
     const trainer = trainers.find((item) => item.username === trainerUsername)
     const {create} = useTrainings()
     const navigate = useNavigate()
+    const mounted = useMountedRef()
 
     useEffect(() => {
         if (!trainer) {
@@ -31,7 +33,7 @@ export default function NewTrainingPage() {
 
     async function handleSubmit(values) {
         const result = await create(values)
-        if (result.ok) {
+        if (result.ok && mounted.current) {
             navigate(`/trainings/${result.training.id}`)
         }
         return result

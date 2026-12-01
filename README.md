@@ -25,6 +25,17 @@ docker compose up --build
 
 App will be available at [http://localhost:5173](http://localhost:5173).
 
+## Tests and production build
+
+```bash
+npm run test:run   # run all tests once
+npm run lint
+npm run build
+npm run preview    # http://localhost:4173
+```
+
+In Docker: `docker compose run --rm web npm run test:run`. Preview runs on another port, so its mock data in `localStorage` is separate from the dev server.
+
 ## Data source
 
 Copy `.env.example` to `.env` and restart the app after changing it.
@@ -47,7 +58,7 @@ gymMock.reset()             // restore initial data
 
 ### API mode
 
-Start the backend with `CORS_ALLOWED_ORIGINS=http://localhost:5173` and set:
+Start the backend with `CORS_ALLOWED_ORIGINS=http://localhost:5173` (add `http://localhost:4173` for preview) and set:
 
 ```bash
 VITE_DATA_SOURCE=api

@@ -4,11 +4,13 @@ import Section from '../components/ui/Section.jsx'
 import LoadState from '../components/ui/LoadState.jsx'
 import useTrainings from '../hooks/useTrainings.js'
 import useQuery from '../hooks/useQuery.js'
+import useMountedRef from '../hooks/useMountedRef.js'
 
 export default function EditTrainingPage() {
     const {trainingId} = useParams()
     const {fetchById, update} = useTrainings()
     const navigate = useNavigate()
+    const mounted = useMountedRef()
     const query = useQuery(trainingId, (options) => fetchById(trainingId, options))
     const training = query.data
 
@@ -31,7 +33,7 @@ export default function EditTrainingPage() {
 
     async function handleSubmit(values) {
         const result = await update(training.id, values)
-        if (result.ok) {
+        if (result.ok && mounted.current) {
             navigate(`/trainings/${training.id}`)
         }
         return result

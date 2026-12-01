@@ -9,12 +9,14 @@ import Notice from '../components/ui/Notice.jsx'
 import LoadState from '../components/ui/LoadState.jsx'
 import useTrainings from '../hooks/useTrainings.js'
 import useQuery from '../hooks/useQuery.js'
+import useMountedRef from '../hooks/useMountedRef.js'
 import {confirmDeleteTraining} from '../domain/trainingRules.js'
 
 export default function TrainingDetailsPage() {
     const {trainingId} = useParams()
     const {fetchById, remove, canDelete} = useTrainings()
     const navigate = useNavigate()
+    const mounted = useMountedRef()
     const query = useQuery(trainingId, (options) => fetchById(trainingId, options))
     const [deleting, setDeleting] = useState(false)
     const [deleteError, setDeleteError] = useState('')
@@ -48,9 +50,9 @@ export default function TrainingDetailsPage() {
         setDeleting(true)
         setDeleteError('')
         const result = await remove(training)
-        if (result.ok) {
+        if (result.ok && mounted.current) {
             navigate('/trainings')
-        } else {
+        } else if (!result.ok) {
             setDeleting(false)
             setDeleteError(`The training was not deleted. ${result.message}`)
         }

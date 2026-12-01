@@ -1,7 +1,7 @@
 import FormField from '../ui/FormField.jsx'
 import Button from '../ui/Button.jsx'
 import {trainingTypes} from '../../data/trainingTypes.js'
-import {SORT_OPTIONS} from '../../hooks/useTrainingFilters.js'
+import {SORT_OPTIONS} from '../../domain/trainingFilters.js'
 import './TrainingFilters.css'
 
 export default function TrainingFilters({filters}) {

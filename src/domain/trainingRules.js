@@ -1,3 +1,5 @@
+import {todayIso} from './date.js'
+
 export const NAME_MIN = 3
 export const NAME_MAX = 100
 export const DURATION_MIN = 15
@@ -7,9 +9,6 @@ export const SHORT_TYPE_MAX = 90
 
 export const emptyTraining = {trainerUsername: '', name: '', date: '', duration: ''}
 
-function today() {
-    return new Date().toLocaleDateString('sv-SE')
-}
 
 export function validateTraining(values, {trainers, mode}) {
     const errors = {}
@@ -35,7 +34,7 @@ export function validateTraining(values, {trainers, mode}) {
 
     if (!values.date) {
         errors.date = 'Choose a date.'
-    } else if (values.date < today()) {
+    } else if (values.date < todayIso()) {
         errors.date = 'The date cannot be in the past.'
     }
 

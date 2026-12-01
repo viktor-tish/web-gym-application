@@ -1,18 +1,6 @@
 import {useSearchParams} from 'react-router'
-
-export const SORT_OPTIONS = [
-    {value: 'date', label: 'Date: earliest first'},
-    {value: 'date-desc', label: 'Date: latest first'},
-    {value: 'duration', label: 'Duration: shortest first'},
-    {value: 'duration-desc', label: 'Duration: longest first'},
-]
-
-const comparators = {
-    'date': (a, b) => a.date.localeCompare(b.date),
-    'date-desc': (a, b) => b.date.localeCompare(a.date),
-    'duration': (a, b) => a.duration - b.duration,
-    'duration-desc': (a, b) => b.duration - a.duration,
-}
+import {filterTrainings, toSort} from '../domain/trainingFilters.js'
+import {todayIso} from '../domain/date.js'
 
 export default function useTrainingFilters(items) {
     const [searchParams, setSearchParams] = useSearchParams()
@@ -20,8 +8,7 @@ export default function useTrainingFilters(items) {
     const query = searchParams.get('q') ?? ''
     const onlyUpcoming = searchParams.get('upcoming') === '1'
     const typeId = searchParams.get('type') ?? ''
-    const sortParam = searchParams.get('sort')
-    const sort = comparators[sortParam] ? sortParam : 'date'
+    const sort = toSort(searchParams.get('sort'))
 
     function updateParam(name, value, replace) {
         setSearchParams((previous) => {
@@ -35,16 +22,7 @@ export default function useTrainingFilters(items) {
         }, {replace})
     }
 
-    const today = new Date().toLocaleDateString('sv-SE')
-    const normalizedQuery = query.trim().toLowerCase()
-
-    const visible = items
-        .filter((training) =>
-            training.name.toLowerCase().includes(normalizedQuery)
-            && (!onlyUpcoming || training.date >= today)
-            && (!typeId || training.type.id === typeId)
-        )
-        .sort(comparators[sort])
+    const visible = filterTrainings(items, {query, typeId, onlyUpcoming, sort}, todayIso())
 
     return {
         query,

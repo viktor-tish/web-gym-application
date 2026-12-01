@@ -1,15 +1,13 @@
+import {todayIso, toIsoDate} from './date.js'
+
 export const PROFILE_NAME_MAX = 50
 export const ADDRESS_MAX = 200
 export const MIN_AGE = 14
 
-function today() {
-    return new Date().toLocaleDateString('sv-SE')
-}
-
 function latestBirthDate() {
     const date = new Date()
     date.setFullYear(date.getFullYear() - MIN_AGE)
-    return date.toLocaleDateString('sv-SE')
+    return toIsoDate(date)
 }
 
 function validateName(value, label) {
@@ -38,7 +36,7 @@ export function validateProfile(values) {
     }
 
     if (values.dateOfBirth) {
-        if (values.dateOfBirth >= today()) {
+        if (values.dateOfBirth >= todayIso()) {
             errors.dateOfBirth = 'The date of birth must be in the past.'
         } else if (values.dateOfBirth > latestBirthDate()) {
             errors.dateOfBirth = `You must be at least ${MIN_AGE} years old.`
