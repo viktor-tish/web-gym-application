@@ -1,14 +1,10 @@
-import {Link} from 'react-router'
 import FormField from '../ui/FormField.jsx'
 import Button from '../ui/Button.jsx'
+import describedBy from '../ui/describedBy.js'
 import {DURATION_MAX, DURATION_MIN, NAME_MAX, NAME_MIN, SHORT_TYPE_MAX, SHORT_TYPES} from '../../domain/trainingRules.js'
 import './TrainingForm.css'
 
-function describedBy(id, hasHint, hasError) {
-    return [hasHint && `${id}-hint`, hasError && `${id}-error`].filter(Boolean).join(' ') || undefined
-}
-
-export default function TrainingForm({mode, values, errors, trainer, onChange, onSubmit, onClear, onCancel}) {
+export default function TrainingForm({mode, values, errors, submitting, submitError, onChange, onSubmit, onClear, onCancel}) {
     const editing = mode === 'edit'
 
     function handleSubmit(event) {
@@ -18,22 +14,12 @@ export default function TrainingForm({mode, values, errors, trainer, onChange, o
 
     return (
         <form className="training-form" noValidate onSubmit={handleSubmit}>
+            {submitError && <p className="form-error" role="alert">{submitError}</p>}
             {editing && (
                 <p className="form-note">
                     Only the name can be changed: trainer, date and duration are synchronized with reports.
                 </p>
             )}
-
-            <div className="form-field">
-                <span className="form-field-label">Trainer</span>
-                <p className="form-static">
-                    {trainer
-                        ? `${trainer.firstName} ${trainer.lastName} · ${trainer.specialization.name} · @${trainer.username}`
-                        : '—'}
-                </p>
-                {errors.trainerUsername && <p className="field-error">{errors.trainerUsername}</p>}
-                {!editing && <Link to="/trainers">Choose another trainer</Link>}
-            </div>
 
             <FormField
                 id="training-name"
@@ -81,9 +67,11 @@ export default function TrainingForm({mode, values, errors, trainer, onChange, o
             </FormField>
 
             <div className="form-actions">
-                {!editing && <Button variant="secondary" onClick={onClear}>Clear fields</Button>}
-                <Button variant="secondary" onClick={onCancel}>Cancel</Button>
-                <Button type="submit">{editing ? 'Save name' : 'Create training'}</Button>
+                {!editing && <Button variant="secondary" disabled={submitting} onClick={onClear}>Clear fields</Button>}
+                <Button variant="secondary" disabled={submitting} onClick={onCancel}>Cancel</Button>
+                <Button type="submit" disabled={submitting}>
+                    {submitting ? 'Saving…' : editing ? 'Save name' : 'Create training'}
+                </Button>
             </div>
         </form>
     )

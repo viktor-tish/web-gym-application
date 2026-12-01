@@ -10,3 +10,8 @@
     color: #1e7a46;
     font-size: 0.9rem;
 }
+
+.notice-error {
+    background: #fdecea;
+    color: #b3261e;
+}

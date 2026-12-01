@@ -1,12 +1,9 @@
 import FormField from '../ui/FormField.jsx'
 import Button from '../ui/Button.jsx'
+import describedBy from '../ui/describedBy.js'
 import {ADDRESS_MAX, MIN_AGE, PROFILE_NAME_MAX} from '../../domain/profileRules.js'
 
-function describedBy(id, hasHint, hasError) {
-    return [hasHint && `${id}-hint`, hasError && `${id}-error`].filter(Boolean).join(' ') || undefined
-}
-
-export default function ProfileForm({draft, errors, onChange, onSubmit, onCancel}) {
+export default function ProfileForm({draft, errors, submitting, submitError, onChange, onSubmit, onCancel}) {
     function handleSubmit(event) {
         event.preventDefault()
         onSubmit()
@@ -14,6 +11,7 @@ export default function ProfileForm({draft, errors, onChange, onSubmit, onCancel
 
     return (
         <form className="profile-form" noValidate onSubmit={handleSubmit}>
+            {submitError && <p className="form-error" role="alert">{submitError}</p>}
             <FormField
                 id="profile-first-name"
                 label="First name"
@@ -88,8 +86,8 @@ export default function ProfileForm({draft, errors, onChange, onSubmit, onCancel
             </label>
 
             <div className="form-actions">
-                <Button variant="secondary" onClick={onCancel}>Cancel</Button>
-                <Button type="submit">Save profile</Button>
+                <Button variant="secondary" disabled={submitting} onClick={onCancel}>Cancel</Button>
+                <Button type="submit" disabled={submitting}>{submitting ? 'Saving…' : 'Save profile'}</Button>
             </div>
         </form>
     )

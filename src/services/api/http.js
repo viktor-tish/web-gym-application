@@ -1,0 +1,48 @@
+import ServiceError from '../ServiceError.js'
+import {apiBaseUrl} from '../../config.js'
+import {notifyUnauthorized, readToken} from '../session.js'
+
+const codes = {400: 'VALIDATION', 401: 'UNAUTHORIZED', 403: 'FORBIDDEN', 404: 'NOT_FOUND', 409: 'CONFLICT'}
+
+async function toServiceError(response) {
+    const body = await response.json().catch(() => ({}))
+    const fieldErrors = Object.fromEntries((body.validationErrors ?? []).map((item) => [item.field, item.message]))
+    const code = codes[response.status] ?? 'SERVER'
+    return new ServiceError(code, body.message || `The server responded with status ${response.status}.`, fieldErrors)
+}
+
+export async function request(path, {method = 'GET', body, signal, auth = true} = {}) {
+    const headers = {Accept: 'application/json'}
+    if (body !== undefined) {
+        headers['Content-Type'] = 'application/json'
+    }
+    const token = readToken()
+    if (auth && token) {
+        headers.Authorization = `Bearer ${token}`
+    }
+
+    let response
+    try {
+        response = await fetch(`${apiBaseUrl}${path}`, {
+            method,
+            headers,
+            body: body === undefined ? undefined : JSON.stringify(body),
+            signal,
+        })
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            throw error
+        }
+        throw new ServiceError('NETWORK', 'The server is unavailable. Check the connection and try again.')
+    }
+
+    if (!response.ok) {
+        const error = await toServiceError(response)
+        if (auth && response.status === 401) {
+            notifyUnauthorized()
+        }
+        throw error
+    }
+
+    return response.status === 204 ? undefined : response.json()
+}

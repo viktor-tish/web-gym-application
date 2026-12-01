@@ -1,16 +1,18 @@
 import {Link, useNavigate, useParams} from 'react-router'
 import TrainingDraft from '../components/trainings/TrainingDraft.jsx'
 import Section from '../components/ui/Section.jsx'
+import LoadState from '../components/ui/LoadState.jsx'
 import useTrainings from '../hooks/useTrainings.js'
-import {trainers} from '../data/trainers.js'
+import useQuery from '../hooks/useQuery.js'
 
 export default function EditTrainingPage() {
     const {trainingId} = useParams()
-    const {getById, update} = useTrainings()
+    const {fetchById, update} = useTrainings()
     const navigate = useNavigate()
-    const training = getById(trainingId)
+    const query = useQuery(trainingId, (options) => fetchById(trainingId, options))
+    const training = query.data
 
-    if (!training) {
+    if (query.status === 'error' && query.error.code === 'NOT_FOUND') {
         return (
             <Section id="edit-training" title="Training not found">
                 <p className="empty-message">There is no training with id «{trainingId}».</p>
@@ -19,16 +21,21 @@ export default function EditTrainingPage() {
         )
     }
 
-    function handleSubmit(values) {
-        const result = update(training.id, values)
+    if (query.status !== 'success') {
+        return (
+            <Section id="edit-training" title="Edit Training">
+                <LoadState status={query.status} error={query.error} label="the training" onRetry={query.retry}/>
+            </Section>
+        )
+    }
+
+    async function handleSubmit(values) {
+        const result = await update(training.id, values)
         if (result.ok) {
             navigate(`/trainings/${training.id}`)
         }
+        return result
     }
-
-    const formTrainers = trainers.some((item) => item.username === training.trainer.username)
-        ? trainers
-        : [...trainers, training.trainer]
 
     return (
         <Section id="edit-training" title="Edit Training">
@@ -41,7 +48,7 @@ export default function EditTrainingPage() {
                     date: training.date,
                     duration: String(training.duration),
                 }}
-                trainers={formTrainers}
+                trainers={[training.trainer]}
                 onSubmit={handleSubmit}
                 onCancel={() => navigate(`/trainings/${training.id}`)}
             />

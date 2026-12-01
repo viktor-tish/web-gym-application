@@ -3,18 +3,18 @@ export const notAssignedTrainers = [
         username: 'olena.koval',
         firstName: 'Olena',
         lastName: 'Koval',
-        specialization: {id: '660e8400-e29b-41d4-a716-446655440002', name: 'Yoga'},
+        specialization: {id: 'a1b2c3d4-0001-0000-0000-000000000002', name: 'Yoga'},
     },
     {
         username: 'max.miller',
         firstName: 'Max',
         lastName: 'Miller',
-        specialization: {id: '660e8400-e29b-41d4-a716-446655440001', name: 'Fitness'},
+        specialization: {id: 'a1b2c3d4-0001-0000-0000-000000000001', name: 'Fitness'},
     },
     {
         username: 'iryna.bondar',
         firstName: 'Iryna',
         lastName: 'Bondar',
-        specialization: {id: '660e8400-e29b-41d4-a716-446655440004', name: 'Stretching'},
+        specialization: {id: 'a1b2c3d4-0001-0000-0000-000000000004', name: 'Stretching'},
     },
 ]

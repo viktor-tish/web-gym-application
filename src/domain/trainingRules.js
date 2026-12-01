@@ -72,3 +72,12 @@ export function toTrainingItem(training) {
 export function confirmDeleteTraining(training) {
     return window.confirm(`Delete training «${training.name}» on ${training.date}?`)
 }
+
+export function toTrainingInput(values) {
+    return {
+        trainerUsername: values.trainerUsername,
+        name: values.name.trim(),
+        date: values.date,
+        duration: Number(values.duration),
+    }
+}

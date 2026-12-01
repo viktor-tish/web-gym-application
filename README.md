@@ -23,7 +23,38 @@ To run the application in docker container run:
 docker compose up --build
 ```
 
-App will be available at [http://localhost:5173](http://localhost:3000).
+App will be available at [http://localhost:5173](http://localhost:5173).
+
+## Data source
+
+Copy `.env.example` to `.env` and restart the app after changing it.
+
+| Variable | Values | Default |
+|---|---|---|
+| `VITE_DATA_SOURCE` | `mock` or `api` | `mock` |
+| `VITE_API_BASE_URL` | API gateway URL | `http://localhost:8000/api/v1` |
+| `VITE_MOCK_DELAY` | mock delay, ms | `600` |
+
+### Mock mode
+
+No backend needed. Sign in as `john.smith` / `password123`. Data is kept in `localStorage`. To test error states, use the browser console:
+
+```js
+gymMock.failNext('getAll')  // next call of an operation fails
+gymMock.slowNext(3000)      // slow down the next call, ms
+gymMock.reset()             // restore initial data
+```
+
+### API mode
+
+Start the backend with `CORS_ALLOWED_ORIGINS=http://localhost:5173` and set:
+
+```bash
+VITE_DATA_SOURCE=api
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+```
+
+Only trainee accounts are supported; trainees cannot delete trainings on the backend, so the «Delete» buttons are hidden.
 
 ## Documentation
 

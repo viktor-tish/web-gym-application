@@ -1,17 +1,33 @@
+import {useState} from 'react'
 import {Link, useNavigate, useParams} from 'react-router'
 import Section from '../components/ui/Section.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Button from '../components/ui/Button.jsx'
 import TrainingTypeBadge from '../components/trainings/TrainingTypeBadge.jsx'
 import TrainingStatus from '../components/trainings/TrainingStatus.jsx'
+import Notice from '../components/ui/Notice.jsx'
+import LoadState from '../components/ui/LoadState.jsx'
 import useTrainings from '../hooks/useTrainings.js'
+import useQuery from '../hooks/useQuery.js'
 import {confirmDeleteTraining} from '../domain/trainingRules.js'
 
 export default function TrainingDetailsPage() {
     const {trainingId} = useParams()
-    const {getById, remove} = useTrainings()
+    const {fetchById, remove, canDelete} = useTrainings()
     const navigate = useNavigate()
-    const training = getById(trainingId)
+    const query = useQuery(trainingId, (options) => fetchById(trainingId, options))
+    const [deleting, setDeleting] = useState(false)
+    const [deleteError, setDeleteError] = useState('')
+    const training = query.data
+
+    if (query.status === 'loading' || (query.status === 'error' && query.error.code !== 'NOT_FOUND')) {
+        return (
+            <Section id="training-details" title="Training">
+                <LoadState status={query.status} error={query.error} label="the training" onRetry={query.retry}/>
+                <Link to="/trainings">← Back to trainings</Link>
+            </Section>
+        )
+    }
 
     if (!training) {
         return (
@@ -24,14 +40,25 @@ export default function TrainingDetailsPage() {
 
     const {trainer, trainee} = training
 
-    function handleDelete() {
-        if (confirmDeleteTraining(training) && remove(training.id).ok) {
+    async function handleDelete() {
+        if (!confirmDeleteTraining(training)) {
+            return
+        }
+
+        setDeleting(true)
+        setDeleteError('')
+        const result = await remove(training)
+        if (result.ok) {
             navigate('/trainings')
+        } else {
+            setDeleting(false)
+            setDeleteError(`The training was not deleted. ${result.message}`)
         }
     }
 
     return (
         <Section id="training-details" title={training.name}>
+            <Notice message={deleteError} variant="error" onClose={() => setDeleteError('')}/>
             <div className="details-grid">
                 <article className="details-card">
                     <h4>Training</h4>
@@ -74,7 +101,11 @@ export default function TrainingDetailsPage() {
             <div className="page-links">
                 <Link to="/trainings">← Back to trainings</Link>
                 <ButtonLink to={`/trainings/${training.id}/edit`} variant="secondary">Edit name</ButtonLink>
-                <Button variant="danger" onClick={handleDelete}>Delete</Button>
+                {canDelete && (
+                    <Button variant="danger" disabled={deleting} onClick={handleDelete}>
+                        {deleting ? 'Deleting…' : 'Delete'}
+                    </Button>
+                )}
                 {trainer.isActive && (
                     <ButtonLink to={`/trainings/new?trainer=${trainer.username}`}>
                         Plan another training with this trainer

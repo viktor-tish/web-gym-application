@@ -1,7 +1,7 @@
 export const trainingTypes = [
-    {id: '660e8400-e29b-41d4-a716-446655440001', name: 'Fitness'},
-    {id: '660e8400-e29b-41d4-a716-446655440002', name: 'Yoga'},
-    {id: '660e8400-e29b-41d4-a716-446655440003', name: 'Zumba'},
-    {id: '660e8400-e29b-41d4-a716-446655440004', name: 'Stretching'},
-    {id: '660e8400-e29b-41d4-a716-446655440005', name: 'Resistance'},
+    {id: 'a1b2c3d4-0001-0000-0000-000000000001', name: 'Fitness'},
+    {id: 'a1b2c3d4-0001-0000-0000-000000000002', name: 'Yoga'},
+    {id: 'a1b2c3d4-0001-0000-0000-000000000003', name: 'Zumba'},
+    {id: 'a1b2c3d4-0001-0000-0000-000000000004', name: 'Stretching'},
+    {id: 'a1b2c3d4-0001-0000-0000-000000000005', name: 'Resistance'},
 ]

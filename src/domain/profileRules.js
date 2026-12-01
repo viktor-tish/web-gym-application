@@ -61,3 +61,13 @@ export function toProfileValues(profile) {
         isActive: profile.isActive,
     }
 }
+
+export function toProfileInput(values) {
+    return {
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
+        dateOfBirth: values.dateOfBirth || null,
+        address: values.address.trim() || null,
+        isActive: values.isActive,
+    }
+}

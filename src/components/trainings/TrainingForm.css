@@ -1,14 +1,4 @@
 .training-form {
     max-width: 420px;
-}
-
-.form-field-label {
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: #1a1a2e;
-}
-
-.form-static {
-    margin: 0;
-    color: #333;
+    margin-top: 16px;
 }

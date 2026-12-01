@@ -5,7 +5,7 @@ import TrainingStatus from './TrainingStatus.jsx'
 import Button from '../ui/Button.jsx'
 import './TrainingCard.css'
 
-export default function TrainingCard({training, onDelete}) {
+export default function TrainingCard({training, deleting = false, onDelete}) {
     const [expanded, setExpanded] = useState(false)
 
     return (
@@ -33,7 +33,9 @@ export default function TrainingCard({training, onDelete}) {
                         {expanded ? 'Hide details' : 'Show details'}
                     </Button>
                     {onDelete && (
-                        <Button variant="danger" onClick={() => onDelete(training)}>Delete</Button>
+                        <Button variant="danger" disabled={deleting} onClick={() => onDelete(training)}>
+                            {deleting ? 'Deleting…' : 'Delete'}
+                        </Button>
                     )}
                 </div>
             </div>

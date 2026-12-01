@@ -1,34 +1,55 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {ProfileContext} from './ProfileContext.js'
+import {profileService} from '../services/index.js'
+import {isAbort, toFailure} from '../services/ServiceError.js'
 import {hasErrors} from '../domain/trainingRules.js'
-import {validateProfile} from '../domain/profileRules.js'
-import {trainee} from '../data/trainee.js'
+import {toProfileInput, validateProfile} from '../domain/profileRules.js'
 
 export default function ProfileProvider({children}) {
-    const [profile, setProfile] = useState(trainee)
+    const [attempt, setAttempt] = useState(0)
+    const [state, setState] = useState({status: 'loading', profile: null, error: null})
     const [notice, setNotice] = useState('')
 
-    function update(values) {
+    useEffect(() => {
+        const controller = new AbortController()
+
+        profileService.get({signal: controller.signal})
+            .then((profile) => setState({status: 'success', profile, error: null}))
+            .catch((error) => {
+                if (!isAbort(error)) {
+                    setState({status: 'error', profile: null, error})
+                }
+            })
+
+        return () => controller.abort()
+    }, [attempt])
+
+    function retry() {
+        setState((previous) => ({...previous, status: 'loading'}))
+        setAttempt((value) => value + 1)
+    }
+
+    async function update(values) {
         const errors = validateProfile(values)
         if (hasErrors(errors)) {
             return {ok: false, errors}
         }
 
-        setProfile((previous) => ({
-            ...previous,
-            firstName: values.firstName.trim(),
-            lastName: values.lastName.trim(),
-            dateOfBirth: values.dateOfBirth,
-            address: values.address.trim(),
-            isActive: values.isActive,
-        }))
-        setNotice('Profile was updated.')
-        return {ok: true}
+        try {
+            const profile = await profileService.update(toProfileInput(values))
+            setState({status: 'success', profile, error: null})
+            setNotice('Profile was updated.')
+            return {ok: true, profile}
+        } catch (error) {
+            return toFailure(error)
+        }
     }
 
     const value = {
-        profile,
+        ...state,
+        retry,
         update,
+        fetchNotAssignedTrainers: (options) => profileService.getNotAssignedTrainers(options),
         notice,
         clearNotice: () => setNotice(''),
     }
