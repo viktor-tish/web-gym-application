@@ -1,4 +1,5 @@
-import {useNavigate} from 'react-router'
+import {useState} from 'react'
+import {useLocation, useNavigate} from 'react-router'
 import Section from '../components/ui/Section.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Notice from '../components/ui/Notice.jsx'
@@ -9,6 +10,8 @@ import useProfile from '../hooks/useProfile.js'
 
 export default function ProfilePage({editing = false}) {
     const navigate = useNavigate()
+    const location = useLocation()
+    const [passwordNotice, setPasswordNotice] = useState(location.state?.notice ?? '')
     const {status, error, profile, retry, update, notice, clearNotice} = useProfile()
     const title = editing ? 'Edit Profile' : 'My Profile'
 
@@ -39,9 +42,11 @@ export default function ProfilePage({editing = false}) {
     return (
         <Section id="profile" title={title}>
             <Notice message={notice} onClose={clearNotice}/>
+            <Notice message={passwordNotice} onClose={() => setPasswordNotice('')}/>
             <ProfileDetails profile={profile}/>
             <div className="page-links">
                 <ButtonLink to="/profile/edit">Edit profile</ButtonLink>
+                <ButtonLink to="/profile/password" variant="secondary">Change password</ButtonLink>
             </div>
         </Section>
     )

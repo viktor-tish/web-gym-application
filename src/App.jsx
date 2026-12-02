@@ -9,6 +9,7 @@ import NewTrainingPage from './pages/NewTrainingPage.jsx'
 import EditTrainingPage from './pages/EditTrainingPage.jsx'
 import TrainersPage from './pages/TrainersPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
+import ChangePasswordPage from './pages/ChangePasswordPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -45,6 +46,7 @@ export default function App() {
                     <Route path="trainers" element={<TrainersPage/>}/>
                     <Route path="profile" element={<ProfilePage/>}/>
                     <Route path="profile/edit" element={<ProfilePage editing/>}/>
+                    <Route path="profile/password" element={<ChangePasswordPage/>}/>
                     <Route path="*" element={<NotFoundPage/>}/>
                 </Route>
             </Routes>

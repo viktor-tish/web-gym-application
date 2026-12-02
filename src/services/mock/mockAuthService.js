@@ -1,6 +1,7 @@
 import ServiceError from '../ServiceError.js'
 import {readDb, writeDb} from './mockDb.js'
 import {simulate} from './mockControl.js'
+import {requireUsername} from '../session.js'
 
 const SESSION_SECONDS = 60 * 60
 
@@ -47,6 +48,18 @@ export const mockAuthService = {
         db.trainees[credentials.username] = {...input, isActive: true, trainers: []}
         writeDb(db)
         return credentials
+    },
+
+    async changePassword({oldPassword, newPassword}) {
+        await simulate('changePassword')
+        const username = requireUsername()
+        const db = readDb()
+        const user = db.users.find((item) => item.username === username)
+        if (!user || user.password !== oldPassword) {
+            throw new ServiceError('UNAUTHORIZED', 'Invalid old password')
+        }
+        user.password = newPassword
+        writeDb(db)
     },
 
     async logout() {

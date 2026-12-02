@@ -11,7 +11,7 @@ async function toServiceError(response) {
     return new ServiceError(code, body.message || `The server responded with status ${response.status}.`, fieldErrors)
 }
 
-export async function request(path, {method = 'GET', body, signal, auth = true} = {}) {
+export async function request(path, {method = 'GET', body, signal, auth = true, keepSession = false} = {}) {
     const headers = {Accept: 'application/json'}
     if (body !== undefined) {
         headers['Content-Type'] = 'application/json'
@@ -38,7 +38,7 @@ export async function request(path, {method = 'GET', body, signal, auth = true} 
 
     if (!response.ok) {
         const error = await toServiceError(response)
-        if (auth && response.status === 401) {
+        if (auth && !keepSession && response.status === 401) {
             notifyUnauthorized()
         }
         throw error

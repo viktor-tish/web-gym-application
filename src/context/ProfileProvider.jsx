@@ -45,8 +45,23 @@ export default function ProfileProvider({children}) {
         }
     }
 
+    async function setTrainers(usernames) {
+        if (usernames.length === 0) {
+            return {ok: false, message: 'You need at least one trainer.'}
+        }
+
+        try {
+            const trainers = await profileService.setTrainers(usernames)
+            setState((previous) => ({...previous, profile: {...previous.profile, trainers}}))
+            return {ok: true, trainers}
+        } catch (error) {
+            return toFailure(error)
+        }
+    }
+
     const value = {
         ...state,
+        setTrainers,
         retry,
         update,
         fetchNotAssignedTrainers: (options) => profileService.getNotAssignedTrainers(options),

@@ -4,7 +4,7 @@ import {authService} from '../services/index.js'
 import ServiceError, {toFailure} from '../services/ServiceError.js'
 import {clearToken, currentSession, notifyUnauthorized, onUnauthorized, saveToken, toSession} from '../services/session.js'
 import {hasErrors} from '../domain/trainingRules.js'
-import {toRegistrationInput, validateLogin, validateRegistration} from '../domain/authRules.js'
+import {toRegistrationInput, validateLogin, validatePasswordChange, validateRegistration} from '../domain/authRules.js'
 
 export default function AuthProvider({children}) {
     const [session, setSession] = useState(currentSession)
@@ -61,6 +61,20 @@ export default function AuthProvider({children}) {
         }
     }
 
+    async function changePassword(values) {
+        const errors = validatePasswordChange(values)
+        if (hasErrors(errors)) {
+            return {ok: false, errors}
+        }
+
+        try {
+            await authService.changePassword({oldPassword: values.oldPassword, newPassword: values.newPassword})
+            return {ok: true}
+        } catch (error) {
+            return toFailure(error)
+        }
+    }
+
     async function logout() {
         await authService.logout().catch(() => undefined)
         clearToken()
@@ -68,7 +82,7 @@ export default function AuthProvider({children}) {
         setNotice('You have signed out.')
     }
 
-    const value = {session, login, register, logout, notice, clearNotice: () => setNotice('')}
+    const value = {session, login, register, changePassword, logout, notice, clearNotice: () => setNotice('')}
 
     return (
         <AuthContext.Provider value={value}>

@@ -134,6 +134,21 @@ describe('request 401 handling', () => {
         expect(handler).toHaveBeenCalledTimes(1)
     })
 
+    test('a request with keepSession gets 401 without ending the session', async () => {
+        const handler = vi.fn()
+        onUnauthorized(handler)
+        saveToken('valid')
+        const fetchMock = stubFetch(respond(401, {message: 'Invalid old password'}))
+
+        const error = await failureOf(request('/auth/change-password', {method: 'POST', body: {}, keepSession: true}))
+
+        expect(error.code).toBe('UNAUTHORIZED')
+        expect(error.message).toBe('Invalid old password')
+        expect(handler).not.toHaveBeenCalled()
+        expect(readToken()).toBe('valid')
+        expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer valid')
+    })
+
     test('a public request that gets 401 keeps the session and does not notify', async () => {
         const handler = vi.fn()
         onUnauthorized(handler)

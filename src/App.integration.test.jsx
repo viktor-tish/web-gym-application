@@ -5,10 +5,10 @@ import {authService, profileService, trainingService} from './services/index.js'
 import ServiceError from './services/ServiceError.js'
 import {renderApp} from './test/renderApp.jsx'
 import {deferred} from './test/deferred.js'
-import {fitness, fixToday, items, makeToken, profile, toDetails, validInput} from './test/fixtures.js'
+import {fitness, fixToday, items, makeToken, profile, toDetails, trainers, validInput} from './test/fixtures.js'
 
 vi.mock('./services/index.js', () => ({
-    authService: {login: vi.fn(), logout: vi.fn(), register: vi.fn()},
+    authService: {login: vi.fn(), logout: vi.fn(), register: vi.fn(), changePassword: vi.fn()},
     trainingService: {
         getAll: vi.fn(),
         getById: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock('./services/index.js', () => ({
         delete: vi.fn(),
         canDelete: vi.fn(),
     },
-    profileService: {get: vi.fn(), getNotAssignedTrainers: vi.fn(), update: vi.fn()},
+    profileService: {get: vi.fn(), getNotAssignedTrainers: vi.fn(), update: vi.fn(), setTrainers: vi.fn()},
 }))
 
 let details
@@ -63,6 +63,7 @@ beforeEach(() => {
 
     authService.login.mockResolvedValue({token: makeToken()})
     authService.logout.mockResolvedValue(undefined)
+    authService.changePassword.mockResolvedValue(undefined)
     profileService.get.mockResolvedValue(profile)
     profileService.getNotAssignedTrainers.mockResolvedValue([])
     trainingService.canDelete.mockReturnValue(true)
@@ -351,5 +352,133 @@ describe('leaving the page while a save is pending', () => {
         })
 
         expect(location()).toBe('/trainers')
+    })
+})
+
+describe('changing the password', () => {
+    async function fillPasswords(user, {oldPassword = 'password123', newPassword = 'newpassword1', confirmPassword = 'newpassword1'} = {}) {
+        await user.type(await screen.findByLabelText('Current password'), oldPassword)
+        await user.type(screen.getByLabelText('New password'), newPassword)
+        await user.type(screen.getByLabelText('Repeat new password'), confirmPassword)
+    }
+
+    test('the profile offers the change and a valid form returns to the profile with a message', async () => {
+        const user = userEvent.setup()
+        renderApp('/profile')
+
+        await user.click(await screen.findByRole('link', {name: 'Change password'}))
+        expect(location()).toBe('/profile/password')
+
+        await fillPasswords(user)
+        await user.click(screen.getByRole('button', {name: 'Change password'}))
+
+        expect(authService.changePassword).toHaveBeenCalledWith({oldPassword: 'password123', newPassword: 'newpassword1'})
+        expect(await screen.findByText('Your password was changed.')).toBeInTheDocument()
+        expect(location()).toBe('/profile')
+    })
+
+    test('mismatching passwords do not call the service', async () => {
+        const user = userEvent.setup()
+        renderApp('/profile/password')
+
+        await fillPasswords(user, {confirmPassword: 'different-one'})
+        await user.click(screen.getByRole('button', {name: 'Change password'}))
+
+        expect(screen.getByText('Passwords do not match.')).toBeInTheDocument()
+        expect(authService.changePassword).not.toHaveBeenCalled()
+    })
+
+    test('a wrong current password shows the server message and keeps the input', async () => {
+        authService.changePassword.mockRejectedValue(new ServiceError('UNAUTHORIZED', 'Invalid old password'))
+        const user = userEvent.setup()
+        renderApp('/profile/password')
+
+        await fillPasswords(user)
+        await user.click(screen.getByRole('button', {name: 'Change password'}))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('Invalid old password')
+        expect(screen.getByLabelText('Current password')).toHaveValue('password123')
+        expect(location()).toBe('/profile/password')
+    })
+})
+
+describe('managing trainers', () => {
+    const newTrainer = {username: 'olga.stone', firstName: 'Olga', lastName: 'Stone', specialization: fitness}
+
+    beforeEach(() => {
+        profileService.getNotAssignedTrainers.mockResolvedValue([newTrainer])
+    })
+
+    test('adding a trainer saves the full list and moves the trainer to Your Trainers', async () => {
+        const pending = deferred()
+        profileService.setTrainers.mockReturnValue(pending.promise)
+        const user = userEvent.setup()
+        renderApp('/trainers')
+
+        await user.click(await screen.findByRole('button', {name: 'Add'}))
+
+        expect(profileService.setTrainers).toHaveBeenCalledWith(['alex.powers', 'maria.green', 'olga.stone'])
+        expect(screen.getByRole('button', {name: 'Add'})).toBeDisabled()
+        screen.getAllByRole('button', {name: 'Remove'}).forEach((button) => expect(button).toBeDisabled())
+
+        profileService.getNotAssignedTrainers.mockResolvedValue([])
+        await act(async () => {
+            pending.resolve([...trainers, newTrainer])
+        })
+
+        expect(await screen.findByText('@olga.stone was added to your trainers.')).toBeInTheDocument()
+        expect(screen.getAllByRole('button', {name: 'Choose'})).toHaveLength(3)
+        expect(screen.queryByRole('button', {name: 'Add'})).not.toBeInTheDocument()
+    })
+
+    test('removing asks for confirmation and saves the remaining list', async () => {
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+        profileService.setTrainers.mockResolvedValue([trainers[0]])
+        const user = userEvent.setup()
+        renderApp('/trainers')
+
+        const [removeSecond] = (await screen.findAllByRole('button', {name: 'Remove'})).slice(1)
+        await user.click(removeSecond)
+        expect(profileService.setTrainers).not.toHaveBeenCalled()
+
+        confirm.mockReturnValue(true)
+        await user.click(removeSecond)
+
+        expect(profileService.setTrainers).toHaveBeenCalledWith(['alex.powers'])
+        expect(await screen.findByText('@maria.green was removed from your trainers.')).toBeInTheDocument()
+        expect(screen.getAllByRole('button', {name: 'Choose'})).toHaveLength(1)
+    })
+
+    test('the last trainer cannot be removed', async () => {
+        profileService.get.mockResolvedValue({...profile, trainers: [trainers[0]]})
+        renderApp('/trainers')
+
+        expect(await screen.findByText(/last one cannot be removed/)).toBeInTheDocument()
+        expect(screen.queryByRole('button', {name: 'Remove'})).not.toBeInTheDocument()
+    })
+
+    test('a failure keeps both lists and shows the reason', async () => {
+        profileService.setTrainers.mockRejectedValue(new ServiceError('SERVER', 'The server could not save the trainers.'))
+        const user = userEvent.setup()
+        renderApp('/trainers')
+
+        await user.click(await screen.findByRole('button', {name: 'Add'}))
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('The server could not save the trainers.')
+        expect(screen.getAllByRole('button', {name: 'Choose'})).toHaveLength(2)
+        expect(screen.getByRole('button', {name: 'Add'})).toBeEnabled()
+    })
+
+    test('a trainer added by a trainee without trainers can be chosen for a training', async () => {
+        profileService.get.mockResolvedValue({...profile, trainers: []})
+        profileService.setTrainers.mockResolvedValue([newTrainer])
+        const user = userEvent.setup()
+        renderApp('/trainers')
+
+        expect(await screen.findByText('No trainers assigned yet. Add one below.')).toBeInTheDocument()
+        await user.click(await screen.findByRole('button', {name: 'Add'}))
+        await user.click(await screen.findByRole('button', {name: 'Choose'}))
+
+        expect(location()).toBe('/trainings/new?trainer=olga.stone')
     })
 })

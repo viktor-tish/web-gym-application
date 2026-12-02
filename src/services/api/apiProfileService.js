@@ -14,6 +14,10 @@ export const apiProfileService = {
         return request(`/trainees/${user()}`, {method: 'PUT', body: input})
     },
 
+    async setTrainers(usernames) {
+        return request(`/trainees/${user()}/trainers`, {method: 'PUT', body: {trainers: usernames}})
+    },
+
     async getNotAssignedTrainers({signal} = {}) {
         return request(`/trainees/${user()}/trainers/not-assigned`, {signal})
     },
