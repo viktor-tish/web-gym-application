@@ -1,7 +1,7 @@
 import ServiceError from '../ServiceError.js'
 import {readDb, writeDb} from './mockDb.js'
 import {simulate} from './mockControl.js'
-import {requireUsername} from '../session.js'
+import {requireSession, requireUsername} from '../session.js'
 
 function toDetails(db, row) {
     const trainer = db.trainers.find((item) => item.username === row.trainerUsername)
@@ -23,8 +23,12 @@ function toDetails(db, row) {
     }
 }
 
-function findOwn(db, id, username) {
-    const row = db.trainings.find((item) => item.id === id && item.traineeUsername === username)
+function isOwn(row, session) {
+    return session.role === 'TRAINER' ? row.trainerUsername === session.username : row.traineeUsername === session.username
+}
+
+function findOwn(db, id, session) {
+    const row = db.trainings.find((item) => item.id === id && isOwn(item, session))
     if (!row) {
         throw new ServiceError('NOT_FOUND', 'The training was not found.')
     }
@@ -34,24 +38,24 @@ function findOwn(db, id, username) {
 export const mockTrainingService = {
     async getAll({signal} = {}) {
         await simulate('getAll', signal)
-        const username = requireUsername()
+        const session = requireSession()
         const db = readDb()
         return db.trainings
-            .filter((row) => row.traineeUsername === username)
+            .filter((row) => isOwn(row, session))
             .map((row) => ({
                 id: row.id,
                 name: row.name,
                 date: row.date,
                 type: db.trainers.find((item) => item.username === row.trainerUsername).specialization,
                 duration: row.duration,
-                trainerUsername: row.trainerUsername,
+                ...(session.role === 'TRAINER' ? {traineeUsername: row.traineeUsername} : {trainerUsername: row.trainerUsername}),
             }))
     },
 
     async getById(id, {signal} = {}) {
         await simulate('getById', signal)
         const db = readDb()
-        return toDetails(db, findOwn(db, id, requireUsername()))
+        return toDetails(db, findOwn(db, id, requireSession()))
     },
 
     async create(input) {
@@ -70,7 +74,7 @@ export const mockTrainingService = {
     async update(id, input) {
         await simulate('update')
         const db = readDb()
-        const row = findOwn(db, id, requireUsername())
+        const row = findOwn(db, id, requireSession())
         row.name = input.name
         writeDb(db)
         return toDetails(db, row)
@@ -79,7 +83,7 @@ export const mockTrainingService = {
     async delete(id) {
         await simulate('delete')
         const db = readDb()
-        findOwn(db, id, requireUsername())
+        findOwn(db, id, requireSession())
         db.trainings = db.trainings.filter((item) => item.id !== id)
         writeDb(db)
     },

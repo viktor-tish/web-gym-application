@@ -48,7 +48,7 @@ Copy `.env.example` to `.env` and restart the app after changing it.
 
 ### Mock mode
 
-No backend needed. Sign in as `john.smith` / `password123`. Data is kept in `localStorage`. To test error states, use the browser console:
+No backend needed. Sign in as trainee `john.smith` or trainer `alex.powers`, password `password123`. Data is kept in `localStorage`. To test error states, use the browser console:
 
 ```js
 gymMock.failNext('getAll')  // next call of an operation fails
@@ -65,7 +65,7 @@ VITE_DATA_SOURCE=api
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 ```
 
-Only trainee accounts are supported; trainees cannot delete trainings on the backend, so the «Delete» buttons are hidden.
+Trainees and trainers can sign in (trainer accounts come from the backend seed data). Trainings can be deleted only by a trainer on the backend, so trainees do not see «Delete» buttons. Trainers can view trainings and profile, delete trainings and change their password; creating trainings and editing profile are trainee-only.
 
 ## Documentation
 

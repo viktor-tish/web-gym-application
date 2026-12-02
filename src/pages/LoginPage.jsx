@@ -29,7 +29,7 @@ export default function LoginPage() {
     return (
         <Section id="login" title="Sign in">
             <Notice message={notice} onClose={clearNotice}/>
-            {dataSource === 'mock' && <p>Demo account: john.smith / password123</p>}
+            {dataSource === 'mock' && <p>Demo accounts: john.smith (trainee) or alex.powers (trainer), password password123</p>}
             <LoginForm {...form}/>
             <p>No account yet? <Link to="/register">Register as a trainee</Link></p>
         </Section>

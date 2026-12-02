@@ -7,10 +7,12 @@ import TrainingList from '../components/trainings/TrainingList.jsx'
 import TrainingFilters from '../components/trainings/TrainingFilters.jsx'
 import useTrainingFilters from '../hooks/useTrainingFilters.js'
 import useTrainings from '../hooks/useTrainings.js'
+import useAuth from '../hooks/useAuth.js'
 import {confirmDeleteTraining} from '../domain/trainingRules.js'
 
 export default function TrainingsPage() {
     const {status, error, items, retry, remove, canDelete} = useTrainings()
+    const {session} = useAuth()
     const filters = useTrainingFilters(items)
     const [deletingId, setDeletingId] = useState(null)
     const [deleteError, setDeleteError] = useState('')
@@ -40,8 +42,14 @@ export default function TrainingsPage() {
     if (items.length === 0) {
         return (
             <Section id="trainings" title="My Trainings">
-                <p className="empty-message">You have no trainings yet. Choose a trainer to plan the first one.</p>
-                <ButtonLink to="/trainers">Choose a trainer</ButtonLink>
+                {session.role === 'TRAINER'
+                    ? <p className="empty-message">You have no trainings yet.</p>
+                    : (
+                        <>
+                            <p className="empty-message">You have no trainings yet. Choose a trainer to plan the first one.</p>
+                            <ButtonLink to="/trainers">Choose a trainer</ButtonLink>
+                        </>
+                    )}
             </Section>
         )
     }

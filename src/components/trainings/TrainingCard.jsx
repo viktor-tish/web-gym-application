@@ -20,7 +20,9 @@ export default function TrainingCard({training, deleting = false, onDelete}) {
                 {expanded && (
                     <div id={`details-${training.id}`}>
                         <p>Duration: {training.duration} min</p>
-                        <p>Trainer: @{training.trainerUsername}</p>
+                        {training.traineeUsername
+                            ? <p>Trainee: @{training.traineeUsername}</p>
+                            : <p>Trainer: @{training.trainerUsername}</p>}
                     </div>
                 )}
                 <div className="training-card-actions">

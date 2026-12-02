@@ -1,5 +1,5 @@
 import {request} from './http.js'
-import {requireUsername} from '../session.js'
+import {requireSession, requireUsername} from '../session.js'
 
 function user() {
     return encodeURIComponent(requireUsername())
@@ -7,7 +7,9 @@ function user() {
 
 export const apiProfileService = {
     async get({signal} = {}) {
-        return request(`/trainees/${user()}`, {signal})
+        const {role, username} = requireSession()
+        const group = role === 'TRAINER' ? 'trainers' : 'trainees'
+        return request(`/${group}/${encodeURIComponent(username)}`, {signal})
     },
 
     async update(input) {

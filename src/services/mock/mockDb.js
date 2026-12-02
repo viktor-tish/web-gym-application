@@ -5,9 +5,19 @@ import {trainee} from '../../data/trainee.js'
 
 const DB_KEY = 'gymapp.mock.db'
 
+function trainerUsers() {
+    return [...trainers, ...notAssignedTrainers].map(({username}) => ({username, password: 'password123', role: 'TRAINER'}))
+}
+
+function withTrainerUsers(db) {
+    const known = new Set(db.users.map((user) => user.username))
+    db.users.push(...trainerUsers().filter((user) => !known.has(user.username)))
+    return db
+}
+
 function seed() {
     return {
-        users: [{username: 'john.smith', password: 'password123', role: 'TRAINEE'}],
+        users: [{username: 'john.smith', password: 'password123', role: 'TRAINEE'}, ...trainerUsers()],
         trainees: {
             'john.smith': {
                 firstName: trainee.firstName,
@@ -35,7 +45,7 @@ let memory = null
 export function readDb() {
     if (!memory) {
         try {
-            memory = JSON.parse(localStorage.getItem(DB_KEY)) ?? seed()
+            memory = withTrainerUsers(JSON.parse(localStorage.getItem(DB_KEY)) ?? seed())
         } catch {
             memory = seed()
         }

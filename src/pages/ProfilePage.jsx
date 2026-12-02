@@ -7,9 +7,11 @@ import LoadState from '../components/ui/LoadState.jsx'
 import ProfileDetails from '../components/profile/ProfileDetails.jsx'
 import ProfileEditor from '../components/profile/ProfileEditor.jsx'
 import useProfile from '../hooks/useProfile.js'
+import useAuth from '../hooks/useAuth.js'
 
 export default function ProfilePage({editing = false}) {
     const navigate = useNavigate()
+    const {session} = useAuth()
     const location = useLocation()
     const [passwordNotice, setPasswordNotice] = useState(location.state?.notice ?? '')
     const {status, error, profile, retry, update, notice, clearNotice} = useProfile()
@@ -45,7 +47,7 @@ export default function ProfilePage({editing = false}) {
             <Notice message={passwordNotice} onClose={() => setPasswordNotice('')}/>
             <ProfileDetails profile={profile}/>
             <div className="page-links">
-                <ButtonLink to="/profile/edit">Edit profile</ButtonLink>
+                {session.role === 'TRAINEE' && <ButtonLink to="/profile/edit">Edit profile</ButtonLink>}
                 <ButtonLink to="/profile/password" variant="secondary">Change password</ButtonLink>
             </div>
         </Section>

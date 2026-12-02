@@ -100,13 +100,14 @@ describe('access', () => {
         expect(await screen.findByRole('link', {name: 'Morning Run'})).toBeInTheDocument()
     })
 
-    test('a trainer account sees a stub without the trainee menu', async () => {
+    test('a trainer account sees the trainer menu and cannot open trainee pages', async () => {
         signIn({sub: 'alex.powers', role: 'TRAINER'})
-        renderApp('/trainings')
+        trainingService.getAll.mockResolvedValue([])
+        renderApp('/trainers')
 
-        expect(await screen.findByText('The trainer interface is not available yet.')).toBeInTheDocument()
-        expect(screen.queryByRole('link', {name: 'Trainings'})).not.toBeInTheDocument()
-        expect(trainingService.getAll).not.toHaveBeenCalled()
+        await waitFor(() => expect(location()).toBe('/'))
+        expect(mainNavigation().getByRole('link', {name: 'Trainings'})).toBeInTheDocument()
+        expect(mainNavigation().queryByRole('link', {name: 'Trainers'})).not.toBeInTheDocument()
     })
 
     test('an unknown address shows the not found page', async () => {

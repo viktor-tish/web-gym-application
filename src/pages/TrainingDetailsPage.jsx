@@ -8,6 +8,7 @@ import TrainingStatus from '../components/trainings/TrainingStatus.jsx'
 import Notice from '../components/ui/Notice.jsx'
 import LoadState from '../components/ui/LoadState.jsx'
 import useTrainings from '../hooks/useTrainings.js'
+import useAuth from '../hooks/useAuth.js'
 import useQuery from '../hooks/useQuery.js'
 import useMountedRef from '../hooks/useMountedRef.js'
 import {confirmDeleteTraining} from '../domain/trainingRules.js'
@@ -15,6 +16,8 @@ import {confirmDeleteTraining} from '../domain/trainingRules.js'
 export default function TrainingDetailsPage() {
     const {trainingId} = useParams()
     const {fetchById, remove, canDelete} = useTrainings()
+    const {session} = useAuth()
+    const isTrainee = session.role === 'TRAINEE'
     const navigate = useNavigate()
     const mounted = useMountedRef()
     const query = useQuery(trainingId, (options) => fetchById(trainingId, options))
@@ -102,13 +105,13 @@ export default function TrainingDetailsPage() {
 
             <div className="page-links">
                 <Link to="/trainings">← Back to trainings</Link>
-                <ButtonLink to={`/trainings/${training.id}/edit`} variant="secondary">Edit name</ButtonLink>
+                {isTrainee && <ButtonLink to={`/trainings/${training.id}/edit`} variant="secondary">Edit name</ButtonLink>}
                 {canDelete && (
                     <Button variant="danger" disabled={deleting} onClick={handleDelete}>
                         {deleting ? 'Deleting…' : 'Delete'}
                     </Button>
                 )}
-                {trainer.isActive && (
+                {isTrainee && trainer.isActive && (
                     <ButtonLink to={`/trainings/new?trainer=${trainer.username}`}>
                         Plan another training with this trainer
                     </ButtonLink>

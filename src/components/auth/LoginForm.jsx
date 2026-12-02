@@ -1,5 +1,6 @@
 import FormField from '../ui/FormField.jsx'
 import Button from '../ui/Button.jsx'
+import PasswordInput from '../ui/PasswordInput.jsx'
 import describedBy from '../ui/describedBy.js'
 import {PASSWORD_MIN} from '../../domain/authRules.js'
 
@@ -26,9 +27,8 @@ export default function LoginForm({values, errors, submitting, submitError, onCh
             </FormField>
 
             <FormField id="login-password" label="Password" hint={`At least ${PASSWORD_MIN} characters`} error={errors.password}>
-                <input
+                <PasswordInput
                     id="login-password"
-                    type="password"
                     autoComplete="current-password"
                     value={values.password}
                     aria-invalid={Boolean(errors.password)}

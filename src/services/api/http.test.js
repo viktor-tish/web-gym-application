@@ -13,6 +13,7 @@ function respond(status, body) {
             }
             return body
         }),
+        text: vi.fn(async () => body === undefined ? '' : JSON.stringify(body)),
     }
 }
 
@@ -70,11 +71,24 @@ describe('request', () => {
         expect(options.headers['Content-Type']).toBe('application/json')
     })
 
+    test('an empty or unreadable successful body is handled safely', async () => {
+        const empty = respond(200)
+        stubFetch(empty)
+        await expect(request('/trainings')).resolves.toBeUndefined()
+
+        const broken = respond(200, {})
+        broken.text.mockResolvedValue('<html>')
+        stubFetch(broken)
+        const error = await failureOf(request('/trainings'))
+        expect(error).toBeInstanceOf(ServiceError)
+        expect(error.code).toBe('SERVER')
+    })
+
     test('returns undefined on 204 without reading the body', async () => {
         const response = respond(204)
         stubFetch(response)
         await expect(request('/trainings/t1', {method: 'DELETE'})).resolves.toBeUndefined()
-        expect(response.json).not.toHaveBeenCalled()
+        expect(response.text).not.toHaveBeenCalled()
     })
 })
 

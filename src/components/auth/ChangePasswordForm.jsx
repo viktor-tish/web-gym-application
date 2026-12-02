@@ -2,6 +2,7 @@ import FormField from '../ui/FormField.jsx'
 import Button from '../ui/Button.jsx'
 import describedBy from '../ui/describedBy.js'
 import {PASSWORD_MIN} from '../../domain/authRules.js'
+import PasswordInput from "../ui/PasswordInput.jsx";
 
 export default function ChangePasswordForm({values, errors, submitting, submitError, onChange, onSubmit, onCancel}) {
     function handleSubmit(event) {
@@ -14,7 +15,7 @@ export default function ChangePasswordForm({values, errors, submitting, submitEr
             {submitError && <p className="form-error" role="alert">{submitError}</p>}
 
             <FormField id="old-password" label="Current password" error={errors.oldPassword}>
-                <input
+                <PasswordInput
                     id="old-password"
                     type="password"
                     autoComplete="current-password"
@@ -26,7 +27,7 @@ export default function ChangePasswordForm({values, errors, submitting, submitEr
             </FormField>
 
             <FormField id="new-password" label="New password" hint={`At least ${PASSWORD_MIN} characters`} error={errors.newPassword}>
-                <input
+                <PasswordInput
                     id="new-password"
                     type="password"
                     autoComplete="new-password"
@@ -38,7 +39,7 @@ export default function ChangePasswordForm({values, errors, submitting, submitEr
             </FormField>
 
             <FormField id="confirm-password" label="Repeat new password" error={errors.confirmPassword}>
-                <input
+                <PasswordInput
                     id="confirm-password"
                     type="password"
                     autoComplete="new-password"

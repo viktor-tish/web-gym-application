@@ -33,8 +33,7 @@ BrowserRouter (main.jsx)
       ├─ Route: AppLayout (guestLinks)                   ← гостьова гілка
       │  ├─ /login                  LoginPage            ← login; useAuthForm → LoginForm
       │  └─ /register               RegisterPage         ← register, login; useAuthForm → RegistrationForm
-      └─ Route: ProtectedLayout (links)                   ← без сесії: Navigate /login (state.from)
-         │                                                  роль ≠ TRAINEE: AppLayout із заглушкою
+      └─ Route: ProtectedLayout (links, trainerLinks)     ← без сесії: Navigate /login (state.from); меню за роллю
          └─ ProfileProvider key={username} (профіль, notice)
             └─ TrainingsProvider (знімок тренувань, notice)
                └─ SelectedTrainerProvider (selectedUsername)
@@ -45,21 +44,23 @@ BrowserRouter (main.jsx)
                      │  ├─ /trainings             TrainingsLayout (підменю, Notice, Outlet)  ← повідомлення операції
                      │  │  ├─ index               TrainingsPage                ← items, remove, canDelete; useTrainingFilters (URL)
                      │  │  │                      └─ LoadState, TrainingFilters, TrainingList → TrainingCard
-                     │  │  ├─ new?trainer=        NewTrainingPage              ← профіль, create; trainer з URL, ефект заголовка
+                     │  │  └─ :trainingId         TrainingDetailsPage          ← useQuery(fetchById), remove, canDelete
+                     │  ├─ TraineeOnly                                          ← роль ≠ TRAINEE: Navigate /
+                     │  │  ├─ /trainings/new?trainer=  NewTrainingPage         ← профіль, create; trainer з URL, ефект заголовка
                      │  │  │                      └─ TrainingDraft mode="create" → TrainingForm, TrainingDraftSummary
-                     │  │  ├─ :trainingId         TrainingDetailsPage          ← useQuery(fetchById), remove, canDelete
-                     │  │  └─ :trainingId/edit    EditTrainingPage             ← useQuery(fetchById), update
-                     │  │                         └─ TrainingDraft mode="edit" → TrainingForm, TrainingDraftSummary
-                     │  ├─ /trainers              TrainersPage                 ← профіль, useQuery(fetchNotAssignedTrainers)
-                     │  │                         ├─ TrainerList → TrainerCard (призначені, з вибором)
-                     │  │                         └─ TrainerList → TrainerCard (непризначені, без кнопок)
-                     │  ├─ /profile               ProfilePage                  ← profile, notice; → ProfileDetails
-                     │  ├─ /profile/edit          ProfilePage editing          ← update; → ProfileEditor → ProfileForm, ProfileDetails
+                     │  │  ├─ /trainings/:trainingId/edit  EditTrainingPage    ← useQuery(fetchById), update
+                     │  │  │                      └─ TrainingDraft mode="edit" → TrainingForm, TrainingDraftSummary
+                     │  │  ├─ /trainers           TrainersPage                 ← профіль, setTrainers, useQuery(fetchNotAssignedTrainers)
+                     │  │  │                      ├─ TrainerList → TrainerCard (призначені: «Choose», «Remove»)
+                     │  │  │                      └─ TrainerList → TrainerCard (непризначені: «Add»)
+                     │  │  └─ /profile/edit       ProfilePage editing          ← update; → ProfileEditor → ProfileForm, ProfileDetails
+                     │  ├─ /profile               ProfilePage                  ← profile, notice; → ProfileDetails (за роллю)
+                     │  ├─ /profile/password      ChangePasswordPage           ← changePassword; useAuthForm → ChangePasswordForm → PasswordInput
                      │  └─ *                      NotFoundPage
                      └─ footer
 ```
 
-Каталоги: `components/layout` — оболонка, захищена гілка й підменю, `components/ui` — спільні елементи без предметної логіки, `components/auth`, `components/trainings`, `components/trainers`, `components/profile` — предметні компоненти, `pages` — сторінки маршрутів, `services` — контракт і реалізації джерел даних (`mock/`, `api/`), `data` — початкові дані mock-джерела й довідник типів для фільтра, `domain` — правила тренування, профілю й автентифікації, відбір списку й поточна дата, `context` — контексти, `hooks` — власні хуки, `test` — спільні засоби тестів. Стилі компонента лежать поруч із ним; в `src/index.css` — глобальні правила і класи, спільні для кількох сторінок (зокрема `.form-error`).
+Каталоги: `components/layout` — оболонка, захищена гілка й підменю, `components/ui` — спільні елементи без предметної логіки, `components/auth` (форми входу, реєстрації й зміни пароля), `components/trainings`, `components/trainers`, `components/profile` — предметні компоненти, `pages` — сторінки маршрутів, `services` — контракт і реалізації джерел даних (`mock/`, `api/`), `data` — початкові дані mock-джерела й довідник типів для фільтра, `domain` — правила тренування, профілю й автентифікації, відбір списку й поточна дата, `context` — контексти, `hooks` — власні хуки, `test` — спільні засоби тестів. Стилі компонента лежать поруч із ним; в `src/index.css` — глобальні правила і класи, спільні для кількох сторінок (зокрема `.form-error`).
 
 ## Джерела стану
 
@@ -94,7 +95,7 @@ BrowserRouter (main.jsx)
 
 ## Операції
 
-`useTrainings()` повертає `{ status, error, items, retry, fetchById, create, update, remove, canDelete, notice, clearNotice }`. `items` — записи у форматі списку (`id`, `name`, `date`, `type`, `duration`, `trainerUsername`).
+`useTrainings()` повертає `{ status, error, items, retry, fetchById, create, update, remove, canDelete, notice, clearNotice }`. `items` — записи у форматі списку (`id`, `name`, `date`, `type`, `duration`, `trainerUsername` для спортсмена або `traineeUsername` для тренера).
 
 | Операція | Вхід | Результат |
 |---|---|---|
@@ -107,13 +108,16 @@ BrowserRouter (main.jsx)
 
 `canDelete` обчислюється як `trainingService.canDelete(session)`: у mock-режимі `true`, в API-режимі — лише для ролі `TRAINER`. Без права видалення кнопки «Delete» немає на списку й на сторінці деталей.
 
-`useProfile()` повертає `{ status, error, profile, retry, update, fetchNotAssignedTrainers, notice, clearNotice }`. `update(values)` виконує `validateProfile`, надсилає `toProfileInput(values)`, а в знімок записує профіль, повернений джерелом, і встановлює `notice`.
+Сервіси вибирають запит за роллю з сесії: `getAll` і `profileService.get` для тренера читають `/trainers/{username}…`, тому елемент списку має `traineeUsername` замість `trainerUsername`, а профіль — спеціалізацію й спортсменів. Інтерфейс (`TrainingCard`, `ProfileDetails`) лише обирає підпис за наявним полем і роллю й не знає про адреси.
 
-`useAuth()` повертає `{ session, login, register, logout, notice, clearNotice }`. `login(values)` перевіряє поля (`validateLogin`), викликає `authService.login`, розбирає токен у сесію (некоректний токен дає помилку `UNAUTHORIZED`), зберігає токен і повертає `{ ok, session }`. `register(values)` перевіряє поля й повертає `{ ok, credentials }`. `logout()` викликає `authService.logout()` з ігноруванням помилки, очищає токен і сесію та встановлює повідомлення «You have signed out.».
+`useProfile()` повертає `{ status, error, profile, retry, update, setTrainers, fetchNotAssignedTrainers, notice, clearNotice }`. `update(values)` виконує `validateProfile`, надсилає `toProfileInput(values)`, а в знімок записує профіль, повернений джерелом, і встановлює `notice`. `setTrainers(usernames)` зберігає список тренерів спортсмена, а в знімок записує повернений список; результат — `{ ok }` або `{ ok: false, message }`.
+
+`useAuth()` повертає `{ session, login, register, changePassword, logout, notice, clearNotice }`. `login(values)` перевіряє поля (`validateLogin`), викликає `authService.login`, розбирає токен у сесію (некоректний токен дає помилку `UNAUTHORIZED`), зберігає токен і повертає `{ ok, session }`. `register(values)` перевіряє поля й повертає `{ ok, credentials }`. `changePassword(values)` перевіряє поля (`validatePasswordChange`), викликає `authService.changePassword` і повертає `{ ok }` або `{ ok: false, message, errors }`; невірний старий пароль (401) не завершує сеанс. `logout()` викликає `authService.logout()` з ігноруванням помилки, очищає токен і сесію та встановлює повідомлення «You have signed out.».
 
 ## Валідація й подання форм
 
 - `validateTraining(values, { trainers, mode })` у `domain/trainingRules.js` — єдине джерело правил для створення й редагування; у режимі `edit` перевіряється лише `name`. `validateProfile(values)` у `domain/profileRules.js` — правила профілю; `validateLogin` і `validateRegistration` у `domain/authRules.js` (реєстрація повторно використовує правила профілю).
+- `validatePasswordChange(values)` у `domain/authRules.js` — правила зміни пароля (старий обов'язковий, новий ≥ 10 символів і відмінний від старого, підтвердження збігається).
 - Тренер у формі тренування не редагується, тому поля вибору немає; правило `trainerUsername` лишається у валідаторі й у `create` як захист від невідомого `?trainer`.
 - Форми (`TrainingDraft`, `ProfileEditor`, `useAuthForm`) працюють за однією схемою: помилки з'являються після першої спроби надсилання й перераховуються під час введення; з клієнтськими помилками запит не надсилається.
 - Під час запиту (`submitting`) кнопки «Save», «Cancel», «Clear» вимкнені, поля лишаються доступними: повторне натискання не створює другий запис, а скасування не може перебити навігацію після успіху.
@@ -126,7 +130,8 @@ BrowserRouter (main.jsx)
 | Компонент | Props | Домовленість |
 |---|---|---|
 | `AppLayout` | `title`, `subtitle`, `links`, `status`, `children` | Значення `title` і `subtitle` за замовчуванням; вміст — `children ?? <Outlet/>` |
-| `ProtectedLayout` | `links` | Без сесії перенаправляє на `/login` зі `state.from`; для ролі, відмінної від `TRAINEE`, показує заглушку; інакше підключає провайдери даних, `key` — username |
+| `ProtectedLayout` | `links`, `trainerLinks` | Без сесії перенаправляє на `/login` зі `state.from`; інакше підключає провайдери даних (`key` — username) і показує меню за роллю; `SelectedTrainerStatus` лише для спортсмена |
+| `TraineeOnly` | — | Layout-маршрут: для ролі, відмінної від `TRAINEE`, `Navigate` на `/`; інакше `Outlet` |
 | `UserStatus` | — | «Signed in as @username (role) · data: mock/api · Sign out»; після виходу перехід на `/login` |
 | `Navigation` | `links` | Масив `{ to, label }`; `NavLink`, для `/` — `end` |
 | `TrainingsLayout` | — | Підменю, `Notice` з повідомленням операції, `Outlet` |
@@ -137,19 +142,21 @@ BrowserRouter (main.jsx)
 | `Button` | `children`, `type`, `variant`, `disabled`, `onClick`, `aria-*` | `type` за замовчуванням `button`; `variant`: `primary`, `secondary`, `danger` |
 | `ButtonLink` | `to`, `variant`, `children` | `Link` з виглядом кнопки для переходів-дій |
 | `TrainingList` | `items`, `deletingId`, `onDelete(training)` | Порожній масив допустимий; `key` = `id`; `deletingId` вимикає кнопку відповідної картки |
-| `TrainingCard` | `training`, `deleting`, `onDelete(training)` | Посилання в назві розтягнуте на картку; кнопка «Delete» показує «Deleting…» і вимкнена під час видалення; без `onDelete` кнопки немає |
+| `TrainingCard` | `training`, `deleting`, `onDelete(training)` | Для спортсмена показує «Trainer: @…», для тренера — «Trainee: @…»; посилання в назві розтягнуте на картку; кнопка «Delete» показує «Deleting…» і вимкнена під час видалення; без `onDelete` кнопки немає |
 | `TrainingFilters` | `filters` | Об'єкт, який повертає `useTrainingFilters`; поля керовані |
 | `TrainingTypeBadge` | `type`, `className` | `{ id, name }`; невідомий тип — нейтральний колір |
 | `TrainingStatus` | `date` | `YYYY-MM-DD`, порівнюється з поточною місцевою датою |
-| `TrainerList` | `items`, `selectedUsername`, `onSelect(username)` | Без `onSelect` — список лише для перегляду |
-| `TrainerCard` | `trainer`, `selected`, `onSelect(username)` | Повідомляє про вибір угору |
+| `TrainerList` | `items`, `selectedUsername`, `onSelect(username)`, `onAdd(trainer)`, `onRemove(trainer)`, `busy`, `emptyMessage` | Без обробників — список лише для перегляду; `busy` вимикає кнопки під час збереження |
+| `TrainerCard` | `trainer`, `selected`, `onSelect(username)`, `onAdd(trainer)`, `onRemove(trainer)`, `busy` | Кнопки «Choose», «Add», «Remove» з'являються лише за наявності відповідного обробника; рішення й підтвердження — на сторінці |
 | `TrainingDraft` | `mode`, `initialValues`, `trainers`, `onSubmit(values)`, `onCancel()` | Власник чернетки, помилок і стану надсилання; `onSubmit` повертає `Promise<{ ok, message, errors }>`; скасування зі змінами потребує підтвердження |
 | `TrainingForm` | `mode`, `values`, `errors`, `submitting`, `submitError`, `onChange(field, value)`, `onSubmit()`, `onClear()`, `onCancel()` | Повністю керована; у режимі `edit` активне лише поле назви; кнопка показує «Saving…» |
 | `TrainingDraftSummary` | `trainer`, `draft` | Лише відображає чернетку |
-| `ProfileDetails` | `profile` | Відображає запис профілю або чернетку |
+| `ProfileDetails` | `profile` | Відображає запис профілю або чернетку; для тренера — спеціалізацію й спортсменів |
 | `ProfileEditor` | `profile`, `onSave(values)`, `onCancel()` | Власник чернетки, помилок і стану надсилання профілю; `onSave` повертає `Promise` з результатом |
 | `ProfileForm` | `draft`, `errors`, `submitting`, `submitError`, `onChange(field, value)`, `onSubmit()`, `onCancel()` | Повністю керована; `noValidate`, помилки біля полів |
 | `LoginForm` | `values`, `errors`, `submitting`, `submitError`, `onChange(field, value)`, `onSubmit()` | Керована форма входу; кнопка вимкнена під час запиту |
+| `ChangePasswordForm` | `values`, `errors`, `submitting`, `submitError`, `onChange(field, value)`, `onSubmit()`, `onCancel()` | Керована форма зміни пароля з трьома полями `PasswordInput`; «Cancel» повертає в профіль |
+| `PasswordInput` | `label`, `...inputProps` | Поле пароля з кнопкою «Show/Hide»; кнопка має `aria-label` `Show/Hide <label>` і `aria-controls`; використовується у входу й зміні пароля |
 | `RegistrationForm` | `values`, `errors`, `submitting`, `submitError`, `onChange(field, value)`, `onSubmit()` | Керована форма реєстрації спортсмена |
 
 ## Хуки, контекст і ефекти
@@ -169,6 +176,9 @@ BrowserRouter (main.jsx)
 - Відкриття захищеної адреси без сесії → `/login` зі `state.from`; після входу → `navigate(from, { replace: true })`, за відсутності — `/`. Вхід, коли сесія вже є, одразу веде на `from`.
 - «Continue to my account» після реєстрації → `login(credentials)` і `/`; помилку входу показано над карткою з обліковими даними.
 - «Sign out» → `/login` з повідомленням «You have signed out.».
+- «Change password» на `/profile` → `/profile/password`; після успіху `/profile` з повідомленням «Your password was changed.», «Cancel» → `/profile`.
+- «Add» і «Remove» на `/trainers` → `setTrainers`; «Remove» спершу запитує підтвердження, вибраний тренер, якого вилучили, скидається, перелік доступних тренерів читається повторно. Останнього тренера вилучити не можна: бекенд вимагає непорожній список, тому кнопки немає.
+- Сторінки лише для спортсмена за адресою тренера → `/` (`TraineeOnly`).
 - «Choose» на `/trainers` → вибір у контексті та `navigate('/trainings/new?trainer=<username>')`; без параметра `/trainings/new` показує пояснення й посилання на `/trainers`, так само порожній список тренувань веде на `/trainers`.
 - Успішне збереження профілю → `/profile` з повідомленням; «Cancel» у формі профілю → підтвердження за наявності змін, потім `/profile`.
 - Успішне створення → `/trainings/:id`; успішне редагування → деталі того самого запису.
@@ -190,13 +200,14 @@ BrowserRouter (main.jsx)
 
 | Рівень | Файли | Що перевіряється |
 |---|---|---|
-| Логіка | `trainingRules`, `profileRules`, `trainingFilters`, `session` | межові значення, зв'язок тривалості з типом, нормалізація, відбір і сортування без зміни колекції, розбір і строк токена |
-| Адаптери | `api/http`, `mock/mockControl` | статуси → коди `ServiceError`, `fieldErrors`, 204, мережа, 401; затримка, відмова й скасування в mock |
+| Логіка | `trainingRules`, `profileRules`, `authRules`, `trainingFilters`, `session` | межові значення, зв'язок тривалості з типом, правила зміни пароля, нормалізація, відбір і сортування без зміни колекції, розбір і строк токена |
+| Адаптери | `api/http`, `mock/mockControl`, `mock/mockProfileService` | статуси → коди `ServiceError`, `fieldErrors`, 204, порожнє й нерозбірне тіло (`readBody`), мережа, 401 і `keepSession`; затримка, відмова й скасування в mock; `setTrainers` (порожній список, невідомий тренер) |
 | Компонент | `TrainingDraft` | введення, некоректне подання, очікування з блокуванням, відмова без втрати чернетки, режим `edit`, скасування |
 | Інтеграція | `App.integration` | справжні `App`, провайдери й маршрути; доступ, loading → error → Retry, empty, відсутність збігів, створення за повернутим `id`, зміна назви, видалення, невідомі запис і адреса, вихід зі сторінки під час збереження |
 
 - Межа підміни — модуль `services/index.js` (`vi.mock`); сесія задається тестовим токеном (`makeToken`) у `sessionStorage`, очікування — керованою `Promise` (`deferred`), дата — `vi.setSystemTime`.
-- Не перевіряються автоматично мережа, CORS і бекенд (ручний прохід в API-режимі) та вигляд сторінок.
+- Помічник відповіді в `http.test.js` має і `json()`, і `text()`, бо `readBody` читає тіло через `text()`.
+- Інтерфейс тренера й зміна пароля перевірені в mock-режимі вручну; не перевіряються автоматично мережа, CORS і бекенд (ручний прохід в API-режимі: деталі тренування тренером, невірний старий пароль із збереженням сеансу, вхід тренером) та вигляд сторінок.
 
 ## Продуктивність
 
@@ -225,6 +236,10 @@ BrowserRouter (main.jsx)
 12. **Тип визначається тренером.** Окремого поля типу немає: тип тренування дорівнює спеціалізації тренера, тому правило тривалості для Yoga і Stretching залежить від вибраного тренера.
 13. **Сторінка окремо від форми.** Сторінки відповідають за сценарій, відсутні записи й операції, форми — за чернетку, помилки й стан надсилання.
 14. **Картка — посилання без вкладених інтерактивних елементів.** Посилання назви розтягнуте на картку, кнопки розташовані над ним.
-15. **Інтерфейс лише для спортсмена.** Акаунт тренера бачить заглушку; повний цикл тренера, призначення тренерів і зміна пароля залишені для курсової роботи.
+15. **Ті самі компоненти для двох ролей.** Тренер користується списком, деталями й профілем спортсмена; різницю (адреса запиту, підпис у картці, поля профілю) визначають сервіси за роллю з сесії та дані елемента, а сторінки лише приховують дії, недоступні ролі. Сторінки лише для спортсмена закриває `TraineeOnly`, меню залежить від ролі.
 16. **Перехід лише з відкритої сторінки.** Відповідь, що прийшла після виходу зі сторінки, не перекидає користувача назад; дефект відтворено інтеграційним тестом до виправлення.
 17. **Без мемоізації.** Рішення ґрунтується на вимірюванні введення в пошук (розділ «Продуктивність»).
+18. **Невірний пароль не завершує сеанс.** Бекенд відповідає 401 і на невірний старий пароль; запит зміни пароля виконується з `keepSession`, тому `onUnauthorized` не спрацьовує.
+19. **Останній тренер лишається.** `PUT …/trainers` не приймає порожній список, тому інтерфейс не пропонує вилучити останнього тренера й пояснює це.
+20. **Безпечне читання відповіді.** `readBody` у `api/http.js` читає тіло через `text()`: 204 і порожнє тіло дають `undefined`, нерозбірний JSON — `ServiceError` `SERVER`, тому відповідь без тіла (зміна пароля) не ламає адаптер.
+21. **Пароль із кнопкою «Show/Hide».** `PasswordInput` спільний для входу й зміни пароля; перемикає тип поля `password`/`text` без змін у стані форми.

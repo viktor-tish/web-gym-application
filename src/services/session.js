@@ -58,11 +58,15 @@ export function notifyUnauthorized() {
     unauthorizedHandler()
 }
 
-export function requireUsername() {
+export function requireSession() {
     const session = currentSession()
     if (!session) {
         notifyUnauthorized()
         throw new ServiceError('UNAUTHORIZED', 'Your session has expired. Sign in again.')
     }
-    return session.username
+    return session
+}
+
+export function requireUsername() {
+    return requireSession().username
 }

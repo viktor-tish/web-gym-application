@@ -1,7 +1,7 @@
 import {readDb, writeDb} from './mockDb.js'
 import {simulate} from './mockControl.js'
 import ServiceError from '../ServiceError.js'
-import {requireUsername} from '../session.js'
+import {requireSession, requireUsername} from '../session.js'
 
 function toTrainerItem({username, firstName, lastName, specialization}) {
     return {username, firstName, lastName, specialization}
@@ -15,10 +15,26 @@ function toProfile(db, username) {
     }
 }
 
+function toTrainerProfile(db, username) {
+    const trainer = db.trainers.find((item) => item.username === username)
+    const trainees = Object.entries(db.trainees)
+        .filter(([, trainee]) => trainee.trainers.includes(username))
+        .map(([traineeUsername, trainee]) => ({username: traineeUsername, firstName: trainee.firstName, lastName: trainee.lastName}))
+    return {
+        firstName: trainer.firstName,
+        lastName: trainer.lastName,
+        specialization: trainer.specialization,
+        isActive: trainer.isActive,
+        trainees,
+    }
+}
+
 export const mockProfileService = {
     async get({signal} = {}) {
         await simulate('getProfile', signal)
-        return toProfile(readDb(), requireUsername())
+        const session = requireSession()
+        const db = readDb()
+        return session.role === 'TRAINER' ? toTrainerProfile(db, session.username) : toProfile(db, session.username)
     },
 
     async update(input) {
